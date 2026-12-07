@@ -81,6 +81,7 @@
     "@type": "OfferCatalog",
     "name": "Auto Detailing Services",
     "itemListElement": [
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Express Detail"}, "price": "225", "priceCurrency": "USD"},
       {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Performance Detail"}, "price": "325", "priceCurrency": "USD"},
       {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Signature Detail"}, "price": "525", "priceCurrency": "USD"},
       {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Elite Detail"}, "price": "725", "priceCurrency": "USD"},
@@ -835,7 +836,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
       <div class="svc-card" onclick="showPage('detailing')" role="listitem">
         <div style="aspect-ratio:16/10;overflow:hidden;margin:-2.5rem -2rem 1.5rem;"><img src="/images/olympia-van-porsche-911-gt3.webp" alt="Olympia Detailing mobile service Porsche Wayne PA" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s;"></div>
         <h3 class="svc-name">Mobile Detailing</h3>
-        <p class="svc-blurb">Your interior is stained, your paint looks tired, or you just want it maintained properly between seasons. We come to your driveway and handle it — from a seasonal refresh to a full restoration. Packages from $325–$725.</p>
+        <p class="svc-blurb">Your interior is stained, your paint looks tired, or you just want it maintained properly between seasons. We come to your driveway and handle it — from a seasonal refresh to a full restoration. Packages from $225–$725.</p>
         <span class="svc-link">View Packages</span>
       </div>
       <div class="svc-card" onclick="showPage('ceramic')" role="listitem">
@@ -1219,7 +1220,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <div class="hero-content">
       <div class="eyebrow" style="color:rgba(255,255,255,0.6);border-color:rgba(255,255,255,0.15);">Mobile Service — We Come to You | Wayne, PA</div>
       <h1 class="hero-title"><span class="g">MOBILE AUTO</span><br>DETAILING</h1>
-      <p class="hero-sub">Professional mobile auto detailing serving Wayne, PA and the Main Line. Three comprehensive packages — from a seasonal deep clean to a full-day showroom restoration — all performed at your location.</p>
+      <p class="hero-sub">Professional mobile auto detailing serving Wayne, PA and the Main Line. Four packages — from a 2-hour express clean to a full-day showroom restoration — all performed at your location.</p>
       <div class="btn-row">
         <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" class="btn-primary">Book Online</a>
         <a href="tel:6106089501" class="btn-outline" style="border-color:rgba(255,255,255,0.3);color:#fff;">Call (610) 608-9501</a>
@@ -1233,7 +1234,34 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <h2 class="sec-title" id="detail-pkgs-heading">CHOOSE YOUR <span class="g">PACKAGE</span></h2>
     <p class="sec-desc">Every package is performed on-location across the Main Line. Packages are designed to progressively build on each other, covering more of your vehicle with every tier.</p>
 
-    <div class="pkg-grid">
+    <div class="pkg-grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));">
+      <div class="pkg-card">
+        <div class="pkg-header">
+          <div class="pkg-name">Express Detail</div>
+          <div class="pkg-duration">⏱ 2 Hours</div>
+          <div class="pkg-price"><sup>$</sup>225</div>
+        </div>
+        <div class="pkg-body">
+          <p class="pkg-desc">Best for quick, effective cleaning between full details.</p>
+          <div class="pkg-lbl">Exterior</div>
+          <ul class="pkg-includes">
+            <li>Hand wash &amp; foam bath</li>
+            <li>Wheel faces &amp; tires cleaned</li>
+            <li>Spray wax</li>
+            <li>Towel dry &amp; air blowout</li>
+            <li>Tire shine</li>
+          </ul>
+          <div class="pkg-lbl">Interior</div>
+          <ul class="pkg-includes">
+            <li>Full vacuum</li>
+            <li>Light wipe-down</li>
+            <li>Windows detailed</li>
+            <li>Door jambs cleaned</li>
+          </ul>
+          <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" class="pkg-book-out">Book This Package</a>
+        </div>
+      </div>
+
       <div class="pkg-card">
         <div class="pkg-header">
           <div class="pkg-name">Performance Detail</div>
@@ -1241,15 +1269,13 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
           <div class="pkg-price"><sup>$</sup>325</div>
         </div>
         <div class="pkg-body">
-          <p class="pkg-desc">Recommended for seasonal deep cleanings. A thorough interior and exterior service with paint protection and full decontamination.</p>
+          <p class="pkg-desc">Recommended for seasonal deep cleanings. Paint protection, decontamination, and a true interior deep clean.</p>
+          <p class="pkg-desc" style="font-weight:700;color:var(--gold);margin:0.5rem 0 0;">Everything in Express, plus:</p>
           <div class="pkg-lbl">Exterior</div>
           <ul class="pkg-includes">
-            <li>Hand wash &amp; foam bath</li>
-            <li>Wheel faces &amp; tires cleaned &amp; dressed</li>
+            <li>Wheel faces &amp; tires detailed</li>
             <li>6-month ceramic paint sealant</li>
-            <li>Clay bar treatment (lower panels)</li>
-            <li>Towel dry &amp; air blowout</li>
-            <li>Tire shine</li>
+            <li>Light clay bar on lower panels</li>
           </ul>
           <div class="pkg-lbl">Interior</div>
           <ul class="pkg-includes">
@@ -1271,25 +1297,22 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
           <div class="pkg-price"><sup>$</sup>525</div>
         </div>
         <div class="pkg-body">
-          <p class="pkg-desc">Comprehensive deep clean with introductory restoration. Includes machine polish and steam cleaning for a near-showroom result.</p>
+          <p class="pkg-desc">Comprehensive deep clean with introductory restoration. Gloss enhancement and steam cleaning for a near-showroom result.</p>
+          <p class="pkg-desc" style="font-weight:700;color:var(--gold);margin:0.5rem 0 0;">Everything in Performance, plus:</p>
           <div class="pkg-lbl">Exterior</div>
           <ul class="pkg-includes">
-            <li>Hand wash &amp; foam bath</li>
-            <li>Heavy clay bar treatment</li>
             <li>Paint gloss enhancement</li>
             <li>9-month ceramic spray coating</li>
-            <li>Wheel faces &amp; tires cleaned &amp; dressed</li>
+            <li>Heavy clay bar treatment</li>
             <li>Wheel barrels detailed</li>
             <li>Fender liners cleaned</li>
             <li>Plastics &amp; trim conditioned or dyed</li>
-            <li>Towel dry &amp; air blowout · Tire shine</li>
           </ul>
           <div class="pkg-lbl">Interior</div>
           <ul class="pkg-includes">
             <li>Steam cleaning</li>
             <li>Deep carpet &amp; seat shampoo w/ extraction</li>
             <li>Leather &amp; trim conditioned</li>
-            <li>Fabric protective coating</li>
             <li>Pet hair removal</li>
           </ul>
           <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" class="pkg-book">Book This Package</a>
@@ -1304,27 +1327,16 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
           <div class="pkg-price"><sup>$</sup>725</div>
         </div>
         <div class="pkg-body">
-          <p class="pkg-desc">The most complete single-day detail we offer. Every service from Signature, plus engine bay, ceramic seat protection, and odor treatment.</p>
+          <p class="pkg-desc">Top-tier protection. The most complete single-day detail we offer.</p>
+          <p class="pkg-desc" style="font-weight:700;color:var(--gold);margin:0.5rem 0 0;">Everything in Signature, plus:</p>
           <div class="pkg-lbl">Exterior</div>
           <ul class="pkg-includes">
-            <li>Hand wash &amp; foam bath</li>
-            <li>Heavy clay bar treatment</li>
-            <li>Paint gloss enhancement</li>
             <li>1-year ceramic paint sealant</li>
             <li>Wheel faces ceramic coated</li>
-            <li>Wheel barrels detailed</li>
-            <li>Fender liners cleaned</li>
-            <li>Plastics &amp; trim conditioned or dyed</li>
             <li>Engine bay cleaned &amp; conditioned</li>
-            <li>Towel dry &amp; air blowout · Tire shine</li>
           </ul>
           <div class="pkg-lbl">Interior</div>
           <ul class="pkg-includes">
-            <li>Steam cleaning</li>
-            <li>Deep carpet &amp; seat shampoo w/ extraction</li>
-            <li>Leather &amp; trim conditioned</li>
-            <li>Fabric protective coating</li>
-            <li>Pet hair removal</li>
             <li>Gentle headliner cleaning</li>
             <li>Odor treatment</li>
             <li>Ceramic protection on front seats (leather/fabric)</li>
@@ -1394,45 +1406,46 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <h2 class="sec-title" id="compare-heading">COMPARE <span class="g">PACKAGES</span></h2>
     <p class="sec-desc">Not sure which package is right for you? See exactly what's included at each tier.</p>
     <div class="pricing-compare">
-      <table class="pricing-table" role="table" aria-label="Detailing package comparison">
+      <table class="pricing-table" role="table" aria-label="Detailing package comparison" style="min-width:760px;">
         <thead>
           <tr>
             <th scope="col"></th>
+            <th scope="col" class="col-norm">Express<br><span style="font-size:0.8rem;font-weight:400;text-transform:none;letter-spacing:0;">$225 · 2 hrs</span></th>
             <th scope="col" class="col-norm">Performance<br><span style="font-size:0.8rem;font-weight:400;text-transform:none;letter-spacing:0;">$325 · 3.5 hrs</span></th>
             <th scope="col" class="col-hl">Signature<br><span style="font-size:0.8rem;font-weight:400;text-transform:none;letter-spacing:0;">$525 · 5.5 hrs</span></th>
             <th scope="col" class="col-norm">Elite<br><span style="font-size:0.8rem;font-weight:400;text-transform:none;letter-spacing:0;">$725 · 7.5 hrs</span></th>
           </tr>
         </thead>
         <tbody>
-          <tr><td colspan="4" style="background:var(--sec-alt);font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);padding:0.6rem 1.5rem;">Exterior</td></tr>
-          <tr><td>Hand wash &amp; foam bath</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Wheel faces &amp; tires cleaned</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Towel dry &amp; air blowout</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Tire shine</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Clay bar treatment</td><td>Lower panels</td><td>Full vehicle (heavy)</td><td>Full vehicle (heavy)</td></tr>
-          <tr><td>Ceramic paint sealant</td><td>6-month</td><td>9-month spray</td><td>1-year</td></tr>
-          <tr><td>Paint gloss enhancement</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Wheel barrels detailed</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Fender liners cleaned</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Plastics &amp; trim conditioned</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Wheel faces ceramic coated</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td></tr>
-          <tr><td>Engine bay cleaned &amp; conditioned</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td></tr>
-          <tr><td colspan="4" style="background:var(--sec-alt);font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);padding:0.6rem 1.5rem;">Interior</td></tr>
-          <tr><td>Full vacuum</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Interior wipe-down</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Interior &amp; exterior windows</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Door jambs cleaned</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Deep clean: plastic, leather &amp; vinyl</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Carpet &amp; seat shampoo</td><td>Light</td><td>Deep w/ extraction</td><td>Deep w/ extraction</td></tr>
-          <tr><td>Steam cleaning</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Leather &amp; trim conditioned</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Fabric protective coating</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Pet hair removal</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td></tr>
-          <tr><td>Gentle headliner cleaning</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td></tr>
-          <tr><td>Odor treatment</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td></tr>
-          <tr><td>Ceramic seat protection</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td></tr>
+          <tr><td colspan="5" style="background:var(--sec-alt);font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);padding:0.6rem 1.5rem;">Exterior</td></tr>
+          <tr><td>Hand wash &amp; foam bath</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Wheel faces &amp; tires</td><td>Cleaned</td><td>Detailed</td><td>Detailed</td><td>Detailed + ceramic coated</td></tr>
+          <tr><td>Towel dry &amp; air blowout</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Tire shine</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Paint protection</td><td>Spray wax</td><td>6-month ceramic sealant</td><td>9-month ceramic spray coating</td><td>1-year ceramic sealant</td></tr>
+          <tr><td>Clay bar treatment</td><td class="dash">—</td><td>Light (lower panels)</td><td>Heavy</td><td>Heavy</td></tr>
+          <tr><td>Paint gloss enhancement</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Wheel barrels detailed</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Fender liners cleaned</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Plastics &amp; trim conditioned or dyed</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Engine bay cleaned &amp; conditioned</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td></tr>
+          <tr><td colspan="5" style="background:var(--sec-alt);font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);padding:0.6rem 1.5rem;">Interior</td></tr>
+          <tr><td>Full vacuum</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Wipe-down</td><td>Light</td><td>Deep clean</td><td>Deep clean</td><td>Deep clean</td></tr>
+          <tr><td>Windows detailed</td><td class="tick">✓</td><td>Interior &amp; exterior</td><td>Interior &amp; exterior</td><td>Interior &amp; exterior</td></tr>
+          <tr><td>Door jambs cleaned</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Vents, dashboard &amp; console detailed</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Creases &amp; crevices detailed</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Carpet &amp; seat shampoo</td><td class="dash">—</td><td>Light</td><td>Deep w/ extraction</td><td>Deep w/ extraction</td></tr>
+          <tr><td>Steam cleaning</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Leather &amp; trim conditioned</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Pet hair removal</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Gentle headliner cleaning</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td></tr>
+          <tr><td>Odor treatment</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td></tr>
+          <tr><td>Ceramic protection on front seats</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td><td class="tick">✓</td></tr>
           <tr class="book-row">
             <td></td>
+            <td><a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" class="pt-book outline">Book $225</a></td>
             <td><a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" class="pt-book outline">Book $325</a></td>
             <td><a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" class="pt-book">Book $525</a></td>
             <td><a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" class="pt-book outline">Book $725</a></td>
@@ -1487,7 +1500,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
         </div>
         <div class="faq-item" role="listitem">
           <button class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">How long does a full detail take? <span class="faq-icon">+</span></button>
-          <div class="faq-a">Performance Detail: ~3.5 hours. Signature Detail: ~5.5 hours. Elite Detail: ~7.5 hours. Times are approximate and vary by vehicle size and condition. We never rush a job.</div>
+          <div class="faq-a">Express Detail: ~2 hours. Performance Detail: ~3.5 hours. Signature Detail: ~5.5 hours. Elite Detail: ~7.5 hours. Times are approximate and vary by vehicle size and condition. We never rush a job.</div>
         </div>
         <div class="faq-item" role="listitem">
           <button class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">What areas do you serve? <span class="faq-icon">+</span></button>
@@ -1495,7 +1508,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
         </div>
         <div class="faq-item" role="listitem">
           <button class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">Which package is right for my car? <span class="faq-icon">+</span></button>
-          <div class="faq-a">If your vehicle needs a solid refresh, the Performance Detail ($325) is a great starting point. If it hasn't been properly detailed in 6+ months, the Signature Detail is our most popular choice. The Elite is for vehicles you want at peak condition with full paint and interior protection — including engine bay and ceramic seat protection.</div>
+          <div class="faq-a">If you just need a clean between full details, the Express Detail ($225) handles it in about 2 hours. If your vehicle needs a solid seasonal refresh, the Performance Detail ($325) is the starting point. If it hasn't been properly detailed in 6+ months, the Signature Detail is our most popular choice. The Elite is for vehicles you want at peak condition with full paint and interior protection — including engine bay and ceramic seat protection.</div>
         </div>
         <div class="faq-item" role="listitem">
           <button class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">Do you detail SUVs, trucks, and larger vehicles? <span class="faq-icon">+</span></button>
@@ -1588,7 +1601,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <div class="inner">
       <div class="eyebrow">System X Ceramic Coating Packages · Wayne, PA</div>
       <h2 class="sec-title" id="coating-pkgs-heading">CHOOSE YOUR <span class="g">SHIELD</span></h2>
-      <p class="sec-desc">Every package includes full paint decontamination, clay bar, machine polish, and a complimentary 2-week post-install inspection detail. Mobile installation at your location.</p>
+      <p class="sec-desc">Every package covers paint, wheel faces, trim, and glass — with a full prep wash, clay bar, machine polish, and a complimentary inspection detail about 2 weeks after install. Mobile installation at your location.</p>
       <div class="coating-grid">
 
         <div class="pkg-card">
@@ -1601,12 +1614,13 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
             <p class="pkg-desc">Entry-level professional ceramic coating. Ideal for newer vehicles or first-time coating clients on the Main Line.</p>
             <div class="pkg-lbl">What's Included</div>
             <ul class="pkg-includes">
-              <li>System X ceramic on paint, wheel faces, trim &amp; glass</li>
-              <li>Machine polish for gloss enhancement</li>
-              <li>Full paint decontamination &amp; clay bar</li>
+              <li>Ceramic coating on paint, wheel faces, trim &amp; glass</li>
+              <li>Machine polish for paint gloss enhancement</li>
+              <li>Full exterior prep wash &amp; clay bar treatment</li>
               <li>Deep wheel &amp; fender liner cleaning</li>
               <li>3-year warranty (paint)</li>
-              <li>Complimentary 2-week inspection detail</li>
+              <li>CARFAX service record entry</li>
+              <li>Complimentary inspection detail ~2 weeks after install</li>
             </ul>
             <div class="btn-row" style="flex-direction:column;gap:0.6rem;margin-top:1.5rem;">
               <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" class="pkg-book-out">Book Online</a>
@@ -1626,13 +1640,13 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
             <p class="pkg-desc">The go-to choice for Main Line vehicle owners serious about long-term paint protection. Six years of System X coverage — no waxing, no sealants, ever again.</p>
             <div class="pkg-lbl">What's Included</div>
             <ul class="pkg-includes">
-              <li>System X ceramic on paint, wheel faces, trim &amp; glass</li>
-              <li>Machine polish for gloss enhancement</li>
-              <li>Full paint decontamination &amp; clay bar</li>
+              <li>Ceramic coating on paint, wheel faces, trim &amp; glass</li>
+              <li>Machine polish for paint gloss enhancement</li>
+              <li>Full exterior prep wash &amp; clay bar treatment</li>
               <li>Deep wheel &amp; fender liner cleaning</li>
               <li>6-year warranty (paint)</li>
-              <li>Complimentary 2-week inspection detail</li>
-              <li>CARFAX service record registration</li>
+              <li>CARFAX service record entry</li>
+              <li>Complimentary inspection detail ~2 weeks after install</li>
             </ul>
             <div class="btn-row" style="flex-direction:column;gap:0.6rem;margin-top:1.5rem;">
               <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" class="pkg-book">Book Online</a>
@@ -1652,14 +1666,13 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
             <p class="pkg-desc">The last coating your car will ever need. Lifetime warranty on paint. The pinnacle of what System X ceramic protection delivers.</p>
             <div class="pkg-lbl">What's Included</div>
             <ul class="pkg-includes">
-              <li>System X ceramic on paint, wheel faces, trim &amp; glass</li>
-              <li>Machine polish for gloss enhancement</li>
-              <li>Full paint decontamination &amp; clay bar</li>
+              <li>Ceramic coating on paint, wheel faces, trim &amp; glass</li>
+              <li>Machine polish for paint gloss enhancement</li>
+              <li>Full exterior prep wash &amp; clay bar treatment</li>
               <li>Deep wheel &amp; fender liner cleaning</li>
               <li>Lifetime warranty (paint)</li>
-              <li>Complimentary 2-week inspection detail</li>
-              <li>CARFAX service record registration</li>
-              <li>Full interior ceramic coating (all applicable leather, vinyl, plastic &amp; fabric surfaces)</li>
+              <li>CARFAX service record entry</li>
+              <li>Complimentary inspection detail ~2 weeks after install</li>
             </ul>
             <div class="btn-row" style="flex-direction:column;gap:0.6rem;margin-top:1.5rem;">
               <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" class="pkg-book-out">Book Online</a>
@@ -1672,7 +1685,42 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     </div>
   </div>
 
-  <!-- ═══ APPLICATION PROCESS ═══ -->
+  <!-- CERAMIC COMPARISON TABLE -->
+  <section class="sec" aria-labelledby="ceramic-compare-heading">
+    <div class="eyebrow">Side-by-Side Comparison</div>
+    <h2 class="sec-title" id="ceramic-compare-heading">COMPARE <span class="g">COATINGS</span></h2>
+    <p class="sec-desc">Same prep, same coverage, same install standard. The difference is how long the protection lasts and how long the warranty runs.</p>
+    <div class="pricing-compare">
+      <table class="pricing-table" role="table" aria-label="Ceramic coating package comparison">
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col" class="col-norm">Performance<br><span style="font-size:0.8rem;font-weight:400;text-transform:none;letter-spacing:0;">$999</span></th>
+            <th scope="col" class="col-hl">Signature<br><span style="font-size:0.8rem;font-weight:400;text-transform:none;letter-spacing:0;">$1,499</span></th>
+            <th scope="col" class="col-norm">Elite<br><span style="font-size:0.8rem;font-weight:400;text-transform:none;letter-spacing:0;">$1,999</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Coating protection</td><td>3 years</td><td>6 years</td><td>10 years</td></tr>
+          <tr><td>Paint warranty</td><td>3-year</td><td>6-year</td><td>Lifetime</td></tr>
+          <tr><td>Ceramic on paint, wheel faces, trim &amp; glass</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Machine polish for paint gloss enhancement</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Deep wheel &amp; fender liner cleaning</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Full exterior prep wash &amp; clay bar</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>CARFAX service record entry</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+          <tr><td>Complimentary inspection detail (~2 weeks)</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick">✓</td></tr>
+            <tr class="book-row">
+            <td></td>
+            <td><a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" class="pt-book outline">Book $999</a></td>
+            <td><a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" class="pt-book">Book $1,499</a></td>
+            <td><a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" class="pt-book outline">Book $1,999</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+<!-- ═══ APPLICATION PROCESS ═══ -->
   <div class="sec-alt" aria-labelledby="process-heading">
     <div class="inner">
       <div class="eyebrow">How We Do It</div>
@@ -2043,7 +2091,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
           <div class="pkg-header">
             <div class="pkg-name">Performance Correction</div>
             <div class="pkg-duration">⏱ 4–6 Hours · 1-Step Machine Polish</div>
-            <div class="pkg-price"><sup>$</sup>449</div>
+            <div class="pkg-price"><sup>$</sup>580</div>
           </div>
           <div class="pkg-body">
             <p class="pkg-desc">Best for vehicles with light swirl marks and dull paint needing a gloss refresh. Single-stage machine polish with full decontamination prep.</p>
@@ -2066,7 +2114,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
           <div class="pkg-header">
             <div class="pkg-name">Signature Correction</div>
             <div class="pkg-duration">⏱ 6–10 Hours · 2-Step Machine Polish</div>
-            <div class="pkg-price"><sup>$</sup>999</div>
+            <div class="pkg-price"><sup>$</sup>980</div>
           </div>
           <div class="pkg-body">
             <p class="pkg-desc">Recommended for vehicles with moderate swirl marks, water spot etching, and oxidation. Two-stage cut and polish system delivering significant paint restoration.</p>
@@ -2091,7 +2139,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
           <div class="pkg-header">
             <div class="pkg-name">Elite Correction</div>
             <div class="pkg-duration">⏱ 10–14 Hours · 3-Step Machine Polish</div>
-            <div class="pkg-price"><sup>$</sup>1,499</div>
+            <div class="pkg-price"><sup>$</sup>1,480</div>
           </div>
           <div class="pkg-body">
             <p class="pkg-desc">The most comprehensive paint correction we offer. Three-stage compound, polish, and refine system achieving near-showroom clarity. The mandatory foundation before an Elite Ceramic Coating install.</p>
@@ -2497,8 +2545,9 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <h2 class="sec-title">AUTO DETAILING IN <span class="g">WAYNE, PA</span></h2>
     <p style="color:var(--mid-text);font-size:1rem;line-height:1.85;max-width:700px;margin-bottom:2.5rem;">Wayne, PA vehicles face some of the harshest conditions for automotive paint in the region. Pennsylvania road salt from October through March, tree sap from Wayne's historic oak and maple canopy, and temperature swings that stress clear coat year-round. Every service we offer is built around these realities. We don't just wash your car — we protect it.</p>
     <div class="city-services-grid">
+      <div class="city-svc"><div class="city-svc-name">Express Detail</div><div class="city-svc-price">$225</div><div class="city-svc-desc">2-hour hand wash, spray wax &amp; interior refresh between full details.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Detail</div><div class="city-svc-price">$325</div><div class="city-svc-desc">3.5-hour seasonal deep clean with 6-month ceramic sealant. Ideal for Wayne vehicles.</div></div>
-      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with machine polish. Our most popular package in Wayne.</div></div>
+      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with paint gloss enhancement. Our most popular package in Wayne.</div></div>
       <div class="city-svc"><div class="city-svc-name">Elite Detail</div><div class="city-svc-price">$725</div><div class="city-svc-desc">7.5-hour complete detail with engine bay and ceramic seat protection.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Coating</div><div class="city-svc-price">$999</div><div class="city-svc-desc">3-year System X ceramic coating. Mobile installation in Wayne.</div></div>
       <div class="city-svc"><div class="city-svc-name">Signature Coating</div><div class="city-svc-price">$1,499</div><div class="city-svc-desc">6-year System X ceramic coating with warranty. Most popular in Chester County.</div></div>
@@ -2613,8 +2662,9 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <h2 class="sec-title">AUTO DETAILING IN <span class="g">KING OF PRUSSIA, PA</span></h2>
     <p style="color:var(--mid-text);font-size:1rem;line-height:1.85;max-width:700px;margin-bottom:2.5rem;">King of Prussia sits at the intersection of the Schuylkill Expressway, Route 202, and I-476 — some of the most heavily salted and trafficked roads in southeastern Pennsylvania. Vehicles in this area accumulate road grime, brake dust, and salt contamination faster than most. Our mobile service eliminates every trip to a detailer.</p>
     <div class="city-services-grid">
+      <div class="city-svc"><div class="city-svc-name">Express Detail</div><div class="city-svc-price">$225</div><div class="city-svc-desc">2-hour hand wash, spray wax &amp; interior refresh between full details.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Detail</div><div class="city-svc-price">$325</div><div class="city-svc-desc">3.5-hour seasonal deep clean with 6-month ceramic sealant. Ideal for King of Prussia vehicles.</div></div>
-      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with machine polish. Our most popular package in King of Prussia.</div></div>
+      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with paint gloss enhancement. Our most popular package in King of Prussia.</div></div>
       <div class="city-svc"><div class="city-svc-name">Elite Detail</div><div class="city-svc-price">$725</div><div class="city-svc-desc">7.5-hour complete detail with engine bay and ceramic seat protection.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Coating</div><div class="city-svc-price">$999</div><div class="city-svc-desc">3-year System X ceramic coating. Mobile installation in King of Prussia.</div></div>
       <div class="city-svc"><div class="city-svc-name">Signature Coating</div><div class="city-svc-price">$1,499</div><div class="city-svc-desc">6-year System X ceramic coating with warranty. Most popular in Montgomery County.</div></div>
@@ -2729,8 +2779,9 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <h2 class="sec-title">AUTO DETAILING IN <span class="g">VILLANOVA, PA</span></h2>
     <p style="color:var(--mid-text);font-size:1rem;line-height:1.85;max-width:700px;margin-bottom:2.5rem;">Villanova is home to some of the most valuable vehicles on the Main Line. Luxury sedans, performance SUVs, and collector cars demand professional-grade paint protection. Our System X ceramic coating packages provide multi-year protection against PA road salt, UV oxidation, and the organic fallout common in Villanova's mature tree canopy.</p>
     <div class="city-services-grid">
+      <div class="city-svc"><div class="city-svc-name">Express Detail</div><div class="city-svc-price">$225</div><div class="city-svc-desc">2-hour hand wash, spray wax &amp; interior refresh between full details.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Detail</div><div class="city-svc-price">$325</div><div class="city-svc-desc">3.5-hour seasonal deep clean with 6-month ceramic sealant. Ideal for Villanova vehicles.</div></div>
-      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with machine polish. Our most popular package in Villanova.</div></div>
+      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with paint gloss enhancement. Our most popular package in Villanova.</div></div>
       <div class="city-svc"><div class="city-svc-name">Elite Detail</div><div class="city-svc-price">$725</div><div class="city-svc-desc">7.5-hour complete detail with engine bay and ceramic seat protection.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Coating</div><div class="city-svc-price">$999</div><div class="city-svc-desc">3-year System X ceramic coating. Mobile installation in Villanova.</div></div>
       <div class="city-svc"><div class="city-svc-name">Signature Coating</div><div class="city-svc-price">$1,499</div><div class="city-svc-desc">6-year System X ceramic coating with warranty. Most popular in Delaware County.</div></div>
@@ -2845,8 +2896,9 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <h2 class="sec-title">AUTO DETAILING IN <span class="g">MALVERN, PA</span></h2>
     <p style="color:var(--mid-text);font-size:1rem;line-height:1.85;max-width:700px;margin-bottom:2.5rem;">Malvern and the Great Valley corridor is a high-growth area with a dense concentration of corporate campuses and luxury residential communities. Our fully mobile service means busy professionals and families in Malvern get professional detailing without adjusting their schedules.</p>
     <div class="city-services-grid">
+      <div class="city-svc"><div class="city-svc-name">Express Detail</div><div class="city-svc-price">$225</div><div class="city-svc-desc">2-hour hand wash, spray wax &amp; interior refresh between full details.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Detail</div><div class="city-svc-price">$325</div><div class="city-svc-desc">3.5-hour seasonal deep clean with 6-month ceramic sealant. Ideal for Malvern vehicles.</div></div>
-      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with machine polish. Our most popular package in Malvern.</div></div>
+      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with paint gloss enhancement. Our most popular package in Malvern.</div></div>
       <div class="city-svc"><div class="city-svc-name">Elite Detail</div><div class="city-svc-price">$725</div><div class="city-svc-desc">7.5-hour complete detail with engine bay and ceramic seat protection.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Coating</div><div class="city-svc-price">$999</div><div class="city-svc-desc">3-year System X ceramic coating. Mobile installation in Malvern.</div></div>
       <div class="city-svc"><div class="city-svc-name">Signature Coating</div><div class="city-svc-price">$1,499</div><div class="city-svc-desc">6-year System X ceramic coating with warranty. Most popular in Chester County.</div></div>
@@ -2961,8 +3013,9 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <h2 class="sec-title">AUTO DETAILING IN <span class="g">NEWTOWN SQUARE, PA</span></h2>
     <p style="color:var(--mid-text);font-size:1rem;line-height:1.85;max-width:700px;margin-bottom:2.5rem;">Newtown Square's tree-lined neighborhoods and proximity to Ridley Creek State Park mean vehicles here face consistent exposure to tree sap, organic fallout, and seasonal pollen. Our clay bar decontamination, paint correction, and ceramic coating process addresses all of it — protecting your vehicle for years.</p>
     <div class="city-services-grid">
+      <div class="city-svc"><div class="city-svc-name">Express Detail</div><div class="city-svc-price">$225</div><div class="city-svc-desc">2-hour hand wash, spray wax &amp; interior refresh between full details.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Detail</div><div class="city-svc-price">$325</div><div class="city-svc-desc">3.5-hour seasonal deep clean with 6-month ceramic sealant. Ideal for Newtown Square vehicles.</div></div>
-      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with machine polish. Our most popular package in Newtown Square.</div></div>
+      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with paint gloss enhancement. Our most popular package in Newtown Square.</div></div>
       <div class="city-svc"><div class="city-svc-name">Elite Detail</div><div class="city-svc-price">$725</div><div class="city-svc-desc">7.5-hour complete detail with engine bay and ceramic seat protection.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Coating</div><div class="city-svc-price">$999</div><div class="city-svc-desc">3-year System X ceramic coating. Mobile installation in Newtown Square.</div></div>
       <div class="city-svc"><div class="city-svc-name">Signature Coating</div><div class="city-svc-price">$1,499</div><div class="city-svc-desc">6-year System X ceramic coating with warranty. Most popular in Delaware County.</div></div>
@@ -3077,8 +3130,9 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <h2 class="sec-title">AUTO DETAILING IN <span class="g">PLYMOUTH MEETING, PA</span></h2>
     <p style="color:var(--mid-text);font-size:1rem;line-height:1.85;max-width:700px;margin-bottom:2.5rem;">Plymouth Meeting sits at the intersection of major transportation corridors including I-476 and the Pennsylvania Turnpike, making local vehicles some of the most exposed to highway salt spray and road contamination. A professional ceramic coating from Olympia Detailing forms a hydrophobic barrier that repels this contamination before it bonds to your paint.</p>
     <div class="city-services-grid">
+      <div class="city-svc"><div class="city-svc-name">Express Detail</div><div class="city-svc-price">$225</div><div class="city-svc-desc">2-hour hand wash, spray wax &amp; interior refresh between full details.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Detail</div><div class="city-svc-price">$325</div><div class="city-svc-desc">3.5-hour seasonal deep clean with 6-month ceramic sealant. Ideal for Plymouth Meeting vehicles.</div></div>
-      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with machine polish. Our most popular package in Plymouth Meeting.</div></div>
+      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with paint gloss enhancement. Our most popular package in Plymouth Meeting.</div></div>
       <div class="city-svc"><div class="city-svc-name">Elite Detail</div><div class="city-svc-price">$725</div><div class="city-svc-desc">7.5-hour complete detail with engine bay and ceramic seat protection.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Coating</div><div class="city-svc-price">$999</div><div class="city-svc-desc">3-year System X ceramic coating. Mobile installation in Plymouth Meeting.</div></div>
       <div class="city-svc"><div class="city-svc-name">Signature Coating</div><div class="city-svc-price">$1,499</div><div class="city-svc-desc">6-year System X ceramic coating with warranty. Most popular in Montgomery County.</div></div>
@@ -3193,8 +3247,9 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <h2 class="sec-title">AUTO DETAILING IN <span class="g">PHILADELPHIA, PA</span></h2>
     <p style="color:var(--mid-text);font-size:1rem;line-height:1.85;max-width:700px;margin-bottom:2.5rem;">Philadelphia vehicles face a unique combination of urban paint hazards — industrial fallout, hard water from street cleaning, heavy traffic contamination, and aggressive seasonal road salting on city streets. Our professional mobile ceramic coating service is one of the highest-ROI investments a Philadelphia vehicle owner can make in long-term paint health.</p>
     <div class="city-services-grid">
+      <div class="city-svc"><div class="city-svc-name">Express Detail</div><div class="city-svc-price">$225</div><div class="city-svc-desc">2-hour hand wash, spray wax &amp; interior refresh between full details.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Detail</div><div class="city-svc-price">$325</div><div class="city-svc-desc">3.5-hour seasonal deep clean with 6-month ceramic sealant. Ideal for Philadelphia vehicles.</div></div>
-      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with machine polish. Our most popular package in Philadelphia.</div></div>
+      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with paint gloss enhancement. Our most popular package in Philadelphia.</div></div>
       <div class="city-svc"><div class="city-svc-name">Elite Detail</div><div class="city-svc-price">$725</div><div class="city-svc-desc">7.5-hour complete detail with engine bay and ceramic seat protection.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Coating</div><div class="city-svc-price">$999</div><div class="city-svc-desc">3-year System X ceramic coating. Mobile installation in Philadelphia.</div></div>
       <div class="city-svc"><div class="city-svc-name">Signature Coating</div><div class="city-svc-price">$1,499</div><div class="city-svc-desc">6-year System X ceramic coating with warranty. Most popular in Philadelphia County.</div></div>
@@ -3309,8 +3364,9 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <h2 class="sec-title">AUTO DETAILING IN <span class="g">BERWYN, PA</span></h2>
     <p style="color:var(--mid-text);font-size:1rem;line-height:1.85;max-width:700px;margin-bottom:2.5rem;">Berwyn's Main Line location means access to a premium mobile detailing service that understands the unique paint protection needs of Chester County vehicles. Whether you need a seasonal detail, a full paint correction, or a multi-year ceramic coating install, we come to your Berwyn driveway fully equipped.</p>
     <div class="city-services-grid">
+      <div class="city-svc"><div class="city-svc-name">Express Detail</div><div class="city-svc-price">$225</div><div class="city-svc-desc">2-hour hand wash, spray wax &amp; interior refresh between full details.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Detail</div><div class="city-svc-price">$325</div><div class="city-svc-desc">3.5-hour seasonal deep clean with 6-month ceramic sealant. Ideal for Berwyn vehicles.</div></div>
-      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with machine polish. Our most popular package in Berwyn.</div></div>
+      <div class="city-svc"><div class="city-svc-name">Signature Detail</div><div class="city-svc-price">$525</div><div class="city-svc-desc">5.5-hour full restoration with paint gloss enhancement. Our most popular package in Berwyn.</div></div>
       <div class="city-svc"><div class="city-svc-name">Elite Detail</div><div class="city-svc-price">$725</div><div class="city-svc-desc">7.5-hour complete detail with engine bay and ceramic seat protection.</div></div>
       <div class="city-svc"><div class="city-svc-name">Performance Coating</div><div class="city-svc-price">$999</div><div class="city-svc-desc">3-year System X ceramic coating. Mobile installation in Berwyn.</div></div>
       <div class="city-svc"><div class="city-svc-name">Signature Coating</div><div class="city-svc-price">$1,499</div><div class="city-svc-desc">6-year System X ceramic coating with warranty. Most popular in Chester County.</div></div>
@@ -3736,7 +3792,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
 
     <p>From there: surface cleaning of all plastics, leather, and vinyl using appropriate products for each material. Leather requires a pH-balanced cleaner that doesn't strip its natural oils. Plastics require a different product that cleans without leaving grease. Vinyl is different again. Using the wrong product on the wrong material is one of the most common mistakes I see in cheaper detailing services — it looks fine immediately and causes damage over time.</p>
 
-    <p>Depending on your package, interior work includes steam cleaning, deep carpet and upholstery shampoo with hot-water extraction, leather conditioning, fabric protection, pet hair removal, and odor treatment.</p>
+    <p>Depending on your package, interior work includes steam cleaning, deep carpet and upholstery shampoo with hot-water extraction, leather conditioning, pet hair removal, and odor treatment.</p>
 
     <h2>Step 4: The Detail Work</h2>
 
@@ -4032,10 +4088,10 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
       <div>
         <div class="eyebrow" style="margin-bottom:1rem;">Services</div>
         <ul style="list-style:none;">
-          <li style="border-bottom:1px solid var(--border);padding:0.6rem 0;"><a onclick="showPage('detailing')" style="font-size:0.9rem;font-weight:600;color:var(--dark-text);cursor:pointer;text-decoration:none;">Mobile Auto Detailing</a><div style="font-size:0.75rem;color:var(--light-text);margin-top:0.1rem;">Performance $325 · Signature $525 · Elite $725</div></li>
+          <li style="border-bottom:1px solid var(--border);padding:0.6rem 0;"><a onclick="showPage('detailing')" style="font-size:0.9rem;font-weight:600;color:var(--dark-text);cursor:pointer;text-decoration:none;">Mobile Auto Detailing</a><div style="font-size:0.75rem;color:var(--light-text);margin-top:0.1rem;">Express $225 · Performance $325 · Signature $525 · Elite $725</div></li>
           <li style="border-bottom:1px solid var(--border);padding:0.6rem 0;"><a onclick="showPage('ceramic')" style="font-size:0.9rem;font-weight:600;color:var(--dark-text);cursor:pointer;text-decoration:none;">Ceramic Coating</a><div style="font-size:0.75rem;color:var(--light-text);margin-top:0.1rem;">System X certified · from $999</div></li>
-          <li style="border-bottom:1px solid var(--border);padding:0.6rem 0;"><a onclick="showPage('correction')" style="font-size:0.9rem;font-weight:600;color:var(--dark-text);cursor:pointer;text-decoration:none;">Paint Correction</a><div style="font-size:0.75rem;color:var(--light-text);margin-top:0.1rem;">1-step $449 · 2-step $999 · 3-step $1,499</div></li>
-          <li style="padding:0.6rem 0;"><a onclick="showPage('giftcard')" style="font-size:0.9rem;font-weight:600;color:var(--dark-text);cursor:pointer;text-decoration:none;">Gift Cards</a><div style="font-size:0.75rem;color:var(--light-text);margin-top:0.1rem;">Available in any amount</div><div style="font-size:0.75rem;color:var(--light-text);margin-top:0.1rem;">Volume pricing · recurring contracts</div<div style="font-size:0.75rem;color:var(--light-text);margin-top:0.1rem;">1-step $449 · 2-step $999 · 3-step $1,499</div></li>
+          <li style="border-bottom:1px solid var(--border);padding:0.6rem 0;"><a onclick="showPage('correction')" style="font-size:0.9rem;font-weight:600;color:var(--dark-text);cursor:pointer;text-decoration:none;">Paint Correction</a><div style="font-size:0.75rem;color:var(--light-text);margin-top:0.1rem;">1-step $580 · 2-step $980 · 3-step $1,480</div></li>
+          <li style="padding:0.6rem 0;"><a onclick="showPage('giftcard')" style="font-size:0.9rem;font-weight:600;color:var(--dark-text);cursor:pointer;text-decoration:none;">Gift Cards</a><div style="font-size:0.75rem;color:var(--light-text);margin-top:0.1rem;">Available in any amount</div><div style="font-size:0.75rem;color:var(--light-text);margin-top:0.1rem;">Volume pricing · recurring contracts</div<div style="font-size:0.75rem;color:var(--light-text);margin-top:0.1rem;">1-step $580 · 2-step $980 · 3-step $1,480</div></li>
         </ul>
       </div>
 
@@ -4424,6 +4480,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
           <li><a onclick="showPage('detailing')">Mobile Auto Detailing</a></li>
           <li><a onclick="showPage('ceramic')">Ceramic Coating</a></li>
           <li><a onclick="showPage('correction')">Paint Correction</a></li>
+          <li><a onclick="showPage('detailing')" style="color:#776060;font-size:0.78rem;">Express Detail — $225</a></li>
           <li><a onclick="showPage('detailing')" style="color:#776060;font-size:0.78rem;">Performance Detail — $325</a></li>
           <li><a onclick="showPage('detailing')" style="color:#776060;font-size:0.78rem;">Signature Detail — $525</a></li>
           <li><a onclick="showPage('detailing')" style="color:#776060;font-size:0.78rem;">Elite Detail — $725</a></li>
@@ -5244,7 +5301,7 @@ const flows = {
     ]
   },
   pricing_detailing: {
-    msg: "Here's our mobile detailing pricing — all performed at your location:\n\n🔹 Performance Detail — $325 (3.5 hrs)\n🔹 Signature Detail — $525 (5.5 hrs)\n🔹 Elite Detail — $725 (7.5 hrs)\n\nWant to see exactly what's included in each package?",
+    msg: "Here's our mobile detailing pricing — all performed at your location:\n\n🔹 Express Detail — $225 (2 hrs)\n🔹 Performance Detail — $325 (3.5 hrs)\n🔹 Signature Detail — $525 (5.5 hrs)\n🔹 Elite Detail — $725 (7.5 hrs)\n\nWant to see exactly what's included in each package?",
     options: [
       { label: 'Yes — show me packages', next: 'detailing', nav: 'detailing' },
       { label: 'Book a detail', next: 'book' },
@@ -5252,7 +5309,7 @@ const flows = {
     ]
   },
   pricing_ceramic: {
-    msg: "Ceramic coating pricing — all include machine polish, clay bar, full prep, and a complimentary 2-week inspection detail:\n\n🛡️ Performance — $999 (3-year warranty)\n🛡️ Signature — $1,499 (6-year warranty)\n🛡️ Elite — $1,999 (Lifetime warranty)\n\nWant to see the full details on each package?",
+    msg: "Ceramic coating pricing — every package covers paint, wheel faces, trim & glass, with machine polish, prep wash & clay bar, and a complimentary inspection detail ~2 weeks after install:\n\n🛡️ Performance — $999 (3-year coating)\n🛡️ Signature — $1,499 (6-year coating · 6-year warranty)\n🛡️ Elite — $1,999 (10-year coating · Lifetime warranty)\n\nWant to see the full details on each package?",
     options: [
       { label: 'Yes — show me packages', next: 'ceramic', nav: 'ceramic' },
       { label: 'Book a coating', next: 'book' },
@@ -5260,7 +5317,7 @@ const flows = {
     ]
   },
   pricing_correction: {
-    msg: "Paint correction pricing depends on vehicle condition and how many stages are required. It's included in our Signature and Elite detail packages and in all three ceramic coating packages.\n\nFor a standalone correction quote, the best next step is a quick call or text with James.",
+    msg: "Paint correction pricing — machine polishing performed at your location:\n\n✨ Performance Correction — $580 (1-step)\n✨ Signature Correction — $980 (2-step)\n✨ Elite Correction — $1,480 (3-step)\n\nNot sure how many steps your paint needs? Send us photos and we'll give you a straight recommendation.",
     options: [
       { label: 'See correction page', next: 'correction', nav: 'correction' },
       { label: 'Talk to Our Team', next: 'contact' },
@@ -5268,7 +5325,7 @@ const flows = {
     ]
   },
   pricing_all: {
-    msg: "Full pricing overview:\n\n🔹 Performance Detail — $325\n🔹 Signature Detail — $525\n🔹 Elite Detail — $725\n\n🛡️ Performance Coating — $999 (3yr)\n🛡️ Signature Coating — $1,499 (6yr)\n🛡️ Elite Coating — $1,999 (Lifetime)\n\n✨ Paint Correction — Quoted per vehicle\n\nAll services are 100% mobile.",
+    msg: "Full pricing overview:\n\n🔹 Express Detail — $225\n🔹 Performance Detail — $325\n🔹 Signature Detail — $525\n🔹 Elite Detail — $725\n\n🛡️ Performance Coating — $999 (3yr)\n🛡️ Signature Coating — $1,499 (6yr)\n🛡️ Elite Coating — $1,999 (Lifetime)\n\n✨ Performance Correction — $580\n✨ Signature Correction — $980\n✨ Elite Correction — $1,480\n\nAll services are 100% mobile.",
     options: [
       { label: 'Detailing packages', next: 'detailing', nav: 'detailing' },
       { label: 'Coating packages', next: 'ceramic', nav: 'ceramic' },
@@ -5277,8 +5334,9 @@ const flows = {
     ]
   },
   detailing: {
-    msg: "We offer three mobile detailing packages — all performed at your home or office across the Main Line. Which level are you considering?",
+    msg: "We offer four mobile detailing packages — all performed at your home or office across the Main Line. Which level are you considering?",
     options: [
+      { label: 'Express — $225', next: 'express' },
       { label: 'Performance — $325', next: 'performance' },
       { label: 'Signature — $525', next: 'signature' },
       { label: 'Elite — $725', next: 'elite' },
@@ -5295,7 +5353,7 @@ const flows = {
     ]
   },
   quiz_recent: {
-    msg: "Since you're on top of it, the Express Detail ($225) is the right call — a quick, effective 2-hour clean to keep everything maintained between full services. Hand wash, wax, interior vacuum, and windows. In and out.",
+    msg: "Since you're on top of it, the Express Detail ($225) is the right call — a quick, effective 2-hour clean between full details. Hand wash & foam bath, spray wax, wheels & tires, interior vacuum, wipe-down, windows, and door jambs. In and out.",
     options: [
       { label: 'Book Express Detail', next: 'book' },
       { label: 'See all packages', next: 'detailing' },
@@ -5326,8 +5384,16 @@ const flows = {
       { label: 'See all packages', next: 'detailing' },
     ]
   },
+  express: {
+    msg: "Express Detail — $225 · 2 hours\n\nBest for a quick, effective clean between full details.\n\n✓ Hand wash & foam bath\n✓ Wheel faces & tires cleaned\n✓ Spray wax\n✓ Towel dry & air blowout\n✓ Tire shine\n✓ Interior vacuum & light wipe-down\n✓ Windows detailed\n✓ Door jambs",
+    options: [
+      { label: 'Book Express Detail', next: 'book' },
+      { label: 'Compare packages', next: 'detailing' },
+      { label: 'Talk to Our Team', next: 'contact' },
+    ]
+  },
   performance: {
-    msg: "Performance Detail — $325 · 3.5 hours\n\n✓ Hand wash & foam bath\n✓ 6-month ceramic paint sealant\n✓ Light clay bar treatment\n✓ Deep clean: plastic, leather & vinyl\n✓ Vents, dashboard & console detailed\n✓ Light carpet & seat shampoo\n✓ Interior & exterior windows",
+    msg: "Performance Detail — $325 · 3.5 hours\n\n✓ Everything in Express, plus:\n✓ 6-month ceramic paint sealant\n✓ Light clay bar on lower panels\n✓ Wheel faces & tires detailed\n✓ Deep clean: plastic, leather & vinyl\n✓ Vents, dashboard & console detailed\n✓ Creases & crevices detailed\n✓ Light carpet & seat shampoo",
     options: [
       { label: 'Book Performance Detail', next: 'book' },
       { label: 'Compare packages', next: 'detailing' },
@@ -5335,7 +5401,7 @@ const flows = {
     ]
   },
   signature: {
-    msg: "Signature Detail — $525 · 5.5 hours\n\n✓ Paint gloss enhancement\n✓ 9-month ceramic spray coating\n✓ Wheel barrels detailed\n✓ Fender liners cleaned\n✓ Heavy clay bar treatment\n✓ Steam cleaning\n✓ Deep carpet & seat shampoo w/ extraction\n✓ Leather & trim conditioned\n✓ Pet hair removal",
+    msg: "Signature Detail — $525 · 5.5 hours\n\n✓ Everything in Performance, plus:\n✓ Paint gloss enhancement\n✓ 9-month ceramic spray coating\n✓ Heavy clay bar treatment\n✓ Wheel barrels detailed\n✓ Fender liners cleaned\n✓ Plastics & trim conditioned or dyed\n✓ Steam cleaning\n✓ Deep carpet & seat shampoo w/ extraction\n✓ Leather & trim conditioned\n✓ Pet hair removal",
     options: [
       { label: 'Book Signature Detail', next: 'book' },
       { label: 'Compare packages', next: 'detailing' },
@@ -5343,7 +5409,7 @@ const flows = {
     ]
   },
   elite: {
-    msg: "Elite Detail — $725 · 7.5 hours\n\n✓ Everything in Signature, plus:\n✓ 1-year ceramic paint sealant\n✓ Wheel faces ceramic coated\n✓ Engine bay cleaned & conditioned\n✓ Gentle headliner cleaning\n✓ Odor treatment\n✓ Ceramic protection on front seats",
+    msg: "Elite Detail — $725 · 7.5 hours\n\n✓ Everything in Signature, plus:\n✓ 1-year ceramic paint sealant\n✓ Wheel faces ceramic coated\n✓ Engine bay cleaned & conditioned\n✓ Gentle headliner cleaning\n✓ Odor treatment\n✓ Ceramic protection on front seats (leather/fabric)",
     options: [
       { label: 'Book Elite Detail', next: 'book' },
       { label: 'Compare packages', next: 'detailing' },
@@ -5351,7 +5417,7 @@ const flows = {
     ]
   },
   ceramic: {
-    msg: "We're a System X certified installer — every coating includes machine polish, full decontamination, clay bar, and a complimentary 2-week inspection detail. Which package?",
+    msg: "We're a System X certified installer — every coating covers paint, wheel faces, trim & glass, with machine polish, prep wash & clay bar, and a complimentary inspection detail ~2 weeks after install. Which package?",
     options: [
       { label: 'Performance — $999 (3yr)', next: 'ceramic_perf' },
       { label: 'Signature — $1,499 (6yr)', next: 'ceramic_sig' },
@@ -5392,7 +5458,7 @@ const flows = {
     ]
   },
   ceramic_perf: {
-    msg: "Performance Coating — $999\n\n✓ System X ceramic on paint, wheel faces, trim & glass\n✓ Machine polish for gloss enhancement\n✓ Full paint decontamination & clay bar\n✓ Deep wheel & fender liner cleaning\n✓ 3-year warranty (paint)\n✓ Complimentary 2-week inspection detail",
+    msg: "Performance Coating — $999\n\n✓ 3-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ 3-year warranty (paint)\n✓ CARFAX service record entry\n✓ Complimentary inspection detail ~2 weeks after install",
     options: [
       { label: 'Book Performance Coating', next: 'book' },
       { label: 'Compare coatings', next: 'ceramic' },
@@ -5400,7 +5466,7 @@ const flows = {
     ]
   },
   ceramic_sig: {
-    msg: "Signature Coating — $1,499\n\n✓ System X ceramic on paint, wheel faces, trim & glass\n✓ Machine polish for gloss enhancement\n✓ Full paint decontamination & clay bar\n✓ Deep wheel & fender liner cleaning\n✓ 6-year warranty (paint)\n✓ Complimentary 2-week inspection detail",
+    msg: "Signature Coating — $1,499\n\n✓ 6-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ 6-year warranty (paint)\n✓ CARFAX service record entry\n✓ Complimentary inspection detail ~2 weeks after install",
     options: [
       { label: 'Book Signature Coating', next: 'book' },
       { label: 'Compare coatings', next: 'ceramic' },
@@ -5408,7 +5474,7 @@ const flows = {
     ]
   },
   ceramic_elite: {
-    msg: "Elite Coating — $1,999\n\n✓ System X ceramic on paint, wheel faces, trim & glass\n✓ Machine polish for gloss enhancement\n✓ Full paint decontamination & clay bar\n✓ Deep wheel & fender liner cleaning\n✓ Lifetime warranty (paint)\n✓ Complimentary 2-week inspection detail",
+    msg: "Elite Coating — $1,999\n\n✓ 10-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ Lifetime warranty (paint)\n✓ CARFAX service record entry\n✓ Complimentary inspection detail ~2 weeks after install",
     options: [
       { label: 'Book Elite Coating', next: 'book' },
       { label: 'Compare coatings', next: 'ceramic' },
@@ -5425,7 +5491,7 @@ const flows = {
     ]
   },
   correction_swirl: {
-    msg: "Performance Correction ($449) — 1-step machine polish, 4–6 hours. Removes 50–70% of light swirls and restores gloss. Includes clay bar, decontamination wash, and 6-month ceramic sealant. Perfect for a vehicle that just needs a refresh.",
+    msg: "Performance Correction ($580) — 1-step machine polish, 4–6 hours. Removes 50–70% of light swirls and restores gloss. Includes clay bar, decontamination wash, and 6-month ceramic sealant. Perfect for a vehicle that just needs a refresh.",
     options: [
       { label: 'Book Performance Correction', next: 'book' },
       { label: 'See all packages', next: 'correction', nav: 'correction' },
@@ -5433,7 +5499,7 @@ const flows = {
     ]
   },
   correction_scratch: {
-    msg: "Signature Correction ($999) — 2-step cut and polish, 6–10 hours. Removes 75–90% of defects including water spot etching and oxidation. Includes iron fallout removal, clay bar, wheel cleaning, and 9-month ceramic spray coating.",
+    msg: "Signature Correction ($980) — 2-step cut and polish, 6–10 hours. Removes 75–90% of defects including water spot etching and oxidation. Includes iron fallout removal, clay bar, wheel cleaning, and 9-month ceramic spray coating.",
     options: [
       { label: 'Book Signature Correction', next: 'book' },
       { label: 'See all packages', next: 'correction', nav: 'correction' },
@@ -5441,7 +5507,7 @@ const flows = {
     ]
   },
   correction_combo: {
-    msg: "Elite Correction ($1,499) — 3-step compound, polish, and refine system, 10–14 hours. Achieves 90–95%+ defect removal. Paint thickness gauge used panel by panel. The mandatory foundation before an Elite Ceramic Coating install.",
+    msg: "Elite Correction ($1,480) — 3-step compound, polish, and refine system, 10–14 hours. Achieves 90–95%+ defect removal. Paint thickness gauge used panel by panel. The mandatory foundation before an Elite Ceramic Coating install.",
     options: [
       { label: 'Book Elite Correction', next: 'book' },
       { label: 'Add Elite Coating too', next: 'ceramic_elite' },
