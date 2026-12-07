@@ -744,7 +744,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <li><a href="/index.html" onclick="window.location.href='/index.html?go=about';return false;" id="nav-about">About</a></li>
     <li><a href="/index.html" onclick="window.location.href='/index.html?go=giftcard';return false;" id="nav-giftcard">Gift Cards</a></li>
     <li><a href="/index.html" onclick="window.location.href='/index.html?go=contact';return false;" id="nav-contact">Contact</a></li>
-    <li><a href="/index.html" onclick="window.location.href='/index.html?go=booking';return false;" id="nav-booking" class="nav-cta">Book Now</a></li>
+    <li><a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" rel="noopener" id="nav-booking" class="nav-cta">Book Now</a></li>
   </ul>
   <button class="hamburger" onclick="toggleMenu()" aria-label="Open Menu">
     <span></span><span></span><span></span>
@@ -797,7 +797,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
   <a href="/index.html" onclick="window.location.href='/index.html?go=giftcard';return false;;toggleMenu()">Gift Cards</a>
   <a href="/index.html" onclick="window.location.href='/index.html?go=about';return false;;toggleMenu()">About Us</a>
   <a href="/index.html" onclick="window.location.href='/index.html?go=contact';return false;;toggleMenu()">Contact</a>
-  <a href="/index.html" onclick="window.location.href='/index.html?go=booking';return false;;toggleMenu()" class="nav-cta">Book Now</a>
+  <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" rel="noopener" onclick="toggleMenu()" class="nav-cta">Book Now</a>
 </div>
 
 <!-- ═══════════════════════════════════════════════
@@ -1114,7 +1114,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
           <li><a href="/index.html" onclick="window.location.href='/index.html?go=giftcard';return false;">Gift Cards</a></li>
           <li><a href="/index.html" onclick="window.location.href='/index.html?go=sitemap';return false;">Sitemap</a></li>
           <li><a href="/index.html" onclick="window.location.href='/index.html?go=areas';return false;">Service Areas</a></li>
-          <li><a href="/index.html" onclick="window.location.href='/index.html?go=booking';return false;">Book Online</a></li>
+          <li><a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" rel="noopener">Book Online</a></li>
           <li><a href="tel:+16106089501">Call (610) 608-9501</a></li>
           <li><a href="https://www.google.com/maps/place/Olympia+Detailing/@39.8517685,-75.865266,85579m/data=!3m1!1e3!4m8!3m7!1s0xc57ca9f826fce01:0xe5f564bcc69fc404!8m2!3d39.852235!4d-75.5356184!9m1!1b1!16s%2Fg%2F11p07c7t5n?entry=ttu&g_ep=EgoyMDI2MDUyNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener" style="color:var(--gold);">⭐ Leave a Google Review</a></li>
         </ul>
@@ -1835,6 +1835,7 @@ window.addEventListener('scroll', function() {
 // ─── CHAT ENGINE ───
 const BOT_NAME = 'Olympia Detailing';
 const BOOK_URL = 'https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly';
+const GIFT_URL = 'https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/iXYllc2GJ0EK0E13kEjT';
 const PHONE = '+16106089501';
 const SMS_PHONE = '+18883408663';
 
@@ -2122,6 +2123,13 @@ function toggleChat() {
 function renderStep(key) {
   const step = flows[key];
   if (!step) return;
+  if (key === 'gift_link') {
+    window.open(GIFT_URL, '_blank');
+    addBotMsg("Gift card shop opened in a new tab ✅\n\nTap <b>See options</b> on the eGift Card, pick an amount and design, then <b>Add to Cart</b> and check out. If it didn't open, tap here: <a href='" + GIFT_URL + "' target='_blank' style='color:var(--gold);font-weight:600;'>Buy a Gift Card</a>", [
+      { label: 'Start over', next: 'start' },
+    ]);
+    return;
+  }
   if (key === 'book_link') {
     window.open(BOOK_URL, '_blank');
     addBotMsg("Booking page opened in a new tab ✅\n\nIf it didn't open, tap here: <a href='" + BOOK_URL + "' target='_blank' style='color:var(--gold);font-weight:600;'>Book Online</a>\n\nSee you soon!", [
@@ -2227,7 +2235,7 @@ function sendUserMsg() {
       ]);
     } else if (lower.includes('gift') || lower.includes('present')) {
       addBotMsg('We sell gift cards in any amount — perfect for birthdays, Father\'s Day, or any occasion. Click below to purchase directly:', [
-        { label: '🎁 Buy a Gift Card', next: 'book_link' },
+        { label: '🎁 Buy a Gift Card', next: 'gift_link' },
         { label: 'Back to start', next: 'start' },
       ]);
     } else if (lower.includes('salt') || lower.includes('winter') || lower.includes('rust') || lower.includes('protect')) {
