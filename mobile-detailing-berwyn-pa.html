@@ -857,7 +857,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
       <div class="svc-card" onclick="window.location.href='/index.html?go=detailing'" role="listitem" style="cursor:pointer;">
         <div style="aspect-ratio:16/10;overflow:hidden;margin:-2.5rem -2rem 1.5rem;"><img src="/images/olympia-van-porsche-911-gt3.webp" alt="Mobile auto detailing service in Berwyn PA" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s;"></div>
         <h3 class="svc-name">Mobile Detailing</h3>
-        <p class="svc-blurb">Interior stained, paint looking tired, or just due for a seasonal refresh? We come to your Berwyn driveway and handle it — from a maintenance detail to a full restoration. Packages from $325–$725.</p>
+        <p class="svc-blurb">Interior stained, paint looking tired, or just due for a seasonal refresh? We come to your Berwyn driveway and handle it — from a maintenance detail to a full restoration. Packages from $225–$725.</p>
         <span class="svc-link">View Packages</span>
       </div>
       <div class="svc-card" onclick="window.location.href='/index.html?go=ceramic'" role="listitem" style="cursor:pointer;">
@@ -1102,6 +1102,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
           <li><a href="/index.html" onclick="window.location.href='/index.html?go=detailing';return false;">Mobile Auto Detailing</a></li>
           <li><a href="/index.html" onclick="window.location.href='/index.html?go=ceramic';return false;">Ceramic Coating</a></li>
           <li><a href="/index.html" onclick="window.location.href='/index.html?go=correction';return false;">Paint Correction</a></li>
+          <li><a href="/index.html" onclick="window.location.href='/index.html?go=detailing';return false;" style="color:#776060;font-size:0.78rem;">Express Detail — $225</a></li>
           <li><a href="/index.html" onclick="window.location.href='/index.html?go=detailing';return false;" style="color:#776060;font-size:0.78rem;">Performance Detail — $325</a></li>
           <li><a href="/index.html" onclick="window.location.href='/index.html?go=detailing';return false;" style="color:#776060;font-size:0.78rem;">Signature Detail — $525</a></li>
           <li><a href="/index.html" onclick="window.location.href='/index.html?go=detailing';return false;" style="color:#776060;font-size:0.78rem;">Elite Detail — $725</a></li>
@@ -1861,7 +1862,7 @@ const flows = {
     ]
   },
   pricing_detailing: {
-    msg: "Here's our mobile detailing pricing — all performed at your location:\n\n🔹 Performance Detail — $325 (3.5 hrs)\n🔹 Signature Detail — $525 (5.5 hrs)\n🔹 Elite Detail — $725 (7.5 hrs)\n\nWant to see exactly what's included in each package?",
+    msg: "Here's our mobile detailing pricing — all performed at your location:\n\n🔹 Express Detail — $225 (2 hrs)\n🔹 Performance Detail — $325 (3.5 hrs)\n🔹 Signature Detail — $525 (5.5 hrs)\n🔹 Elite Detail — $725 (7.5 hrs)\n\nWant to see exactly what's included in each package?",
     options: [
       { label: 'Yes — show me packages', next: 'detailing', nav: 'detailing' },
       { label: 'Book a detail', next: 'book' },
@@ -1869,7 +1870,7 @@ const flows = {
     ]
   },
   pricing_ceramic: {
-    msg: "Ceramic coating pricing — all include machine polish, clay bar, full prep, and a complimentary 2-week inspection detail:\n\n🛡️ Performance — $999 (3-year warranty)\n🛡️ Signature — $1,499 (6-year warranty)\n🛡️ Elite — $1,999 (Lifetime warranty)\n\nWant to see the full details on each package?",
+    msg: "Ceramic coating pricing — every package covers paint, wheel faces, trim & glass, with machine polish, prep wash & clay bar, and a complimentary inspection detail ~2 weeks after install:\n\n🛡️ Performance — $999 (3-year coating)\n🛡️ Signature — $1,499 (6-year coating · 6-year warranty)\n🛡️ Elite — $1,999 (10-year coating · Lifetime warranty)\n\nWant to see the full details on each package?",
     options: [
       { label: 'Yes — show me packages', next: 'ceramic', nav: 'ceramic' },
       { label: 'Book a coating', next: 'book' },
@@ -1885,7 +1886,7 @@ const flows = {
     ]
   },
   pricing_all: {
-    msg: "Full pricing overview:\n\n🔹 Performance Detail — $325\n🔹 Signature Detail — $525\n🔹 Elite Detail — $725\n\n🛡️ Performance Coating — $999 (3yr)\n🛡️ Signature Coating — $1,499 (6yr)\n🛡️ Elite Coating — $1,999 (Lifetime)\n\n✨ Paint Correction — Quoted per vehicle\n\nAll services are 100% mobile.",
+    msg: "Full pricing overview:\n\n🔹 Express Detail — $225\n🔹 Performance Detail — $325\n🔹 Signature Detail — $525\n🔹 Elite Detail — $725\n\n🛡️ Performance Coating — $999 (3yr)\n🛡️ Signature Coating — $1,499 (6yr)\n🛡️ Elite Coating — $1,999 (Lifetime)\n\n✨ Paint Correction — Quoted per vehicle\n\nAll services are 100% mobile.",
     options: [
       { label: 'Detailing packages', next: 'detailing', nav: 'detailing' },
       { label: 'Coating packages', next: 'ceramic', nav: 'ceramic' },
@@ -1894,8 +1895,9 @@ const flows = {
     ]
   },
   detailing: {
-    msg: "We offer three mobile detailing packages — all performed at your home or office across the Main Line. Which level are you considering?",
+    msg: "We offer four mobile detailing packages — all performed at your home or office across the Main Line. Which level are you considering?",
     options: [
+      { label: 'Express — $225', next: 'express' },
       { label: 'Performance — $325', next: 'performance' },
       { label: 'Signature — $525', next: 'signature' },
       { label: 'Elite — $725', next: 'elite' },
@@ -1912,7 +1914,7 @@ const flows = {
     ]
   },
   quiz_recent: {
-    msg: "Since you're on top of it, the Express Detail ($225) is the right call — a quick, effective 2-hour clean to keep everything maintained between full services. Hand wash, wax, interior vacuum, and windows. In and out.",
+    msg: "Since you're on top of it, the Express Detail ($225) is the right call — a quick, effective 2-hour clean between full details. Hand wash & foam bath, spray wax, wheels & tires, interior vacuum, wipe-down, windows, and door jambs. In and out.",
     options: [
       { label: 'Book Express Detail', next: 'book' },
       { label: 'See all packages', next: 'detailing' },
@@ -1943,8 +1945,16 @@ const flows = {
       { label: 'See all packages', next: 'detailing' },
     ]
   },
+  express: {
+    msg: "Express Detail — $225 · 2 hours\n\nBest for a quick, effective clean between full details.\n\n✓ Hand wash & foam bath\n✓ Wheel faces & tires cleaned\n✓ Spray wax\n✓ Towel dry & air blowout\n✓ Tire shine\n✓ Interior vacuum & light wipe-down\n✓ Windows detailed\n✓ Door jambs",
+    options: [
+      { label: 'Book Express Detail', next: 'book' },
+      { label: 'Compare packages', next: 'detailing' },
+      { label: 'Talk to Our Team', next: 'contact' },
+    ]
+  },
   performance: {
-    msg: "Performance Detail — $325 · 3.5 hours\n\n✓ Hand wash & foam bath\n✓ 6-month ceramic paint sealant\n✓ Light clay bar treatment\n✓ Deep clean: plastic, leather & vinyl\n✓ Vents, dashboard & console detailed\n✓ Light carpet & seat shampoo\n✓ Interior & exterior windows",
+    msg: "Performance Detail — $325 · 3.5 hours\n\n✓ Everything in Express, plus:\n✓ 6-month ceramic paint sealant\n✓ Light clay bar on lower panels\n✓ Wheel faces & tires detailed\n✓ Deep clean: plastic, leather & vinyl\n✓ Vents, dashboard & console detailed\n✓ Creases & crevices detailed\n✓ Light carpet & seat shampoo",
     options: [
       { label: 'Book Performance Detail', next: 'book' },
       { label: 'Compare packages', next: 'detailing' },
@@ -1952,7 +1962,7 @@ const flows = {
     ]
   },
   signature: {
-    msg: "Signature Detail — $525 · 5.5 hours\n\n✓ 1-step machine polish\n✓ 9-month ceramic spray coating\n✓ Wheel barrels detailed\n✓ Fender liners cleaned\n✓ Heavy clay bar treatment\n✓ Steam cleaning\n✓ Deep carpet & seat shampoo w/ extraction\n✓ Leather & trim conditioned\n✓ Pet hair removal",
+    msg: "Signature Detail — $525 · 5.5 hours\n\n✓ Everything in Performance, plus:\n✓ Paint gloss enhancement\n✓ 9-month ceramic spray coating\n✓ Heavy clay bar treatment\n✓ Wheel barrels detailed\n✓ Fender liners cleaned\n✓ Plastics & trim conditioned or dyed\n✓ Steam cleaning\n✓ Deep carpet & seat shampoo w/ extraction\n✓ Leather & trim conditioned\n✓ Fabric protective coating\n✓ Pet hair removal",
     options: [
       { label: 'Book Signature Detail', next: 'book' },
       { label: 'Compare packages', next: 'detailing' },
@@ -1960,7 +1970,7 @@ const flows = {
     ]
   },
   elite: {
-    msg: "Elite Detail — $725 · 7.5 hours\n\n✓ Everything in Signature, plus:\n✓ 1-year ceramic paint sealant\n✓ Wheel faces ceramic coated\n✓ Engine bay cleaned & conditioned\n✓ Gentle headliner cleaning\n✓ Odor treatment\n✓ Ceramic protection on front seats",
+    msg: "Elite Detail — $725 · 7.5 hours\n\n✓ Everything in Signature, plus:\n✓ 1-year ceramic paint sealant\n✓ Wheel faces ceramic coated\n✓ Engine bay cleaned & conditioned\n✓ Gentle headliner cleaning\n✓ Odor treatment\n✓ Ceramic protection on front seats (leather/fabric)",
     options: [
       { label: 'Book Elite Detail', next: 'book' },
       { label: 'Compare packages', next: 'detailing' },
@@ -1968,7 +1978,7 @@ const flows = {
     ]
   },
   ceramic: {
-    msg: "We're a System X certified installer — every coating includes machine polish, full decontamination, clay bar, and a complimentary 2-week inspection detail. Which package?",
+    msg: "We're a System X certified installer — every coating covers paint, wheel faces, trim & glass, with machine polish, prep wash & clay bar, and a complimentary inspection detail ~2 weeks after install. Which package?",
     options: [
       { label: 'Performance — $999 (3yr)', next: 'ceramic_perf' },
       { label: 'Signature — $1,499 (6yr)', next: 'ceramic_sig' },
@@ -2009,7 +2019,7 @@ const flows = {
     ]
   },
   ceramic_perf: {
-    msg: "Performance Coating — $999\n\n✓ System X ceramic on paint, wheel faces, trim & glass\n✓ Machine polish for gloss enhancement\n✓ Full paint decontamination & clay bar\n✓ Deep wheel & fender liner cleaning\n✓ 3-year warranty (paint)\n✓ Complimentary 2-week inspection detail",
+    msg: "Performance Coating — $999\n\n✓ 3-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ 3-year warranty (paint)\n✓ CARFAX service record entry\n✓ Complimentary inspection detail ~2 weeks after install",
     options: [
       { label: 'Book Performance Coating', next: 'book' },
       { label: 'Compare coatings', next: 'ceramic' },
@@ -2017,7 +2027,7 @@ const flows = {
     ]
   },
   ceramic_sig: {
-    msg: "Signature Coating — $1,499\n\n✓ System X ceramic on paint, wheel faces, trim & glass\n✓ Machine polish for gloss enhancement\n✓ Full paint decontamination & clay bar\n✓ Deep wheel & fender liner cleaning\n✓ 6-year warranty (paint)\n✓ Complimentary 2-week inspection detail",
+    msg: "Signature Coating — $1,499\n\n✓ 6-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ 6-year warranty (paint)\n✓ CARFAX service record entry\n✓ Complimentary inspection detail ~2 weeks after install",
     options: [
       { label: 'Book Signature Coating', next: 'book' },
       { label: 'Compare coatings', next: 'ceramic' },
@@ -2025,7 +2035,7 @@ const flows = {
     ]
   },
   ceramic_elite: {
-    msg: "Elite Coating — $1,999\n\n✓ System X ceramic on paint, wheel faces, trim & glass\n✓ Machine polish for gloss enhancement\n✓ Full paint decontamination & clay bar\n✓ Deep wheel & fender liner cleaning\n✓ Lifetime warranty (paint)\n✓ Complimentary 2-week inspection detail",
+    msg: "Elite Coating — $1,999\n\n✓ 10-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ Lifetime warranty (paint)\n✓ CARFAX service record entry\n✓ Complimentary inspection detail ~2 weeks after install",
     options: [
       { label: 'Book Elite Coating', next: 'book' },
       { label: 'Compare coatings', next: 'ceramic' },
