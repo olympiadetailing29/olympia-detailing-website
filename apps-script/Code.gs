@@ -577,14 +577,14 @@ function dailyDigest() {
   if (cl >= 2) cs.getRange(2, 1, cl - 1, CLIENT_HEADERS.length).getValues().forEach(function (r) {
     var flag = r[ci('Flag')];
     var rank = FLAG_ORDER.indexOf(flag);
-    if (!r[ci('Name')] || rank < 0 || flag === 'Needs info') return;
+    if (!r[ci('Name')] || rank < 0 || SETUP_FLAGS.indexOf(flag) > -1) return;
     clients.push({ rank: rank, flag: flag, name: r[ci('Name')], phone: r[ci('Phone')], email: r[ci('Email')],
       vehicle: r[ci('Vehicle')], cadence: r[ci('Cadence')], last: r[ci('Last Service')], pkg: r[ci('Last Package')],
       next: r[ci('Next Due')], id: r[ci('Client ID')] });
   });
   clients.sort(function (a, b) { return a.rank - b.rank || (a.next || a.last || 0) - (b.next || b.last || 0); });
   var needsInfo = 0;
-  if (cl >= 2) cs.getRange(2, ci('Flag') + 1, cl - 1, 1).getValues().forEach(function (r) { if (r[0] === 'Needs info') needsInfo++; });
+  if (cl >= 2) cs.getRange(2, ci('Flag') + 1, cl - 1, 1).getValues().forEach(function (r) { if (SETUP_FLAGS.indexOf(r[0]) > -1) needsInfo++; });
 
   var total = fresh.length + due.length + clients.length;
   if (!total) return;
@@ -671,7 +671,8 @@ function quoteTab_(name) { return "'" + name.replace(/'/g, "''") + "'"; }
 /* ───────────────────────── CLIENT RETENTION ─────────────────────────
  * Clients tab: one row per client. Fill Cadence and Last Service; Next Due and Flag calculate themselves.
  *   Flag = Overdue / Due this week / Seasonal (spring + fall salt season) / Reactivate (90+ days, no schedule)
- *          / Needs info (missing cadence or last service) / Reached out (contacted in the last 7 days).
+ *          / Needs cadence / Needs last service / Reached out (contacted in the last 7 days).
+ * Imported clients start as "Needs cadence". Pick one and Next Due calculates right away.
  * After a job: update Last Service and Last Package. That resets the clock.
  * After you text a client: set Last Reached Out to today (or tap "Mark reached out" in the 8 AM email).
  * Due This Week tab: live list of everyone flagged, most urgent first.
@@ -685,7 +686,8 @@ var CLIENT_HEADERS = [
 var CADENCE_DAYS = [['Weekly', 7], ['Bi-weekly', 14], ['Monthly', 30], ['Every 6 weeks', 42],
   ['Quarterly', 91], ['Seasonal', 182], ['Yearly', 365], ['One-time', '']];
 var CLIENT_STATUS = ['Active', 'Paused', 'Lost'];
-var FLAG_ORDER = ['Overdue', 'Due this week', 'Seasonal', 'Reactivate', 'Needs info'];
+var FLAG_ORDER = ['Overdue', 'Due this week', 'Seasonal', 'Reactivate', 'Needs cadence', 'Needs last service'];
+var SETUP_FLAGS = ['Needs cadence', 'Needs last service'];
 var PACKAGES = ['Maintenance Wash', 'Express Detail', 'Performance Detail', 'Signature Detail', 'Elite Detail',
   'Performance Ceramic', 'Signature Ceramic', 'Elite Ceramic', 'Other'];
 
@@ -713,11 +715,11 @@ function setupClients_() {
   sh.getRange(1, col('Flag')).setFormula(
     '=ARRAYFORMULA({"Flag";IF(' + A + '="",,IF((' + K + '="Paused")+(' + K + '="Lost"),"",' +
     'IF(ISNUMBER(' + Lr + ')*IFERROR(TODAY()-' + Lr + '<7,FALSE),"Reached out",' +
-    'IF((' + F + '="")+(ISNUMBER(' + G + ')=FALSE),"Needs info",' +
+    'IF(' + F + '="","Needs cadence",IF(ISNUMBER(' + G + ')=FALSE,"Needs last service",' +
     'IF(ISNUMBER(' + I + ')*IFERROR(' + I + '<TODAY(),FALSE),"Overdue",' +
     'IF(ISNUMBER(' + I + ')*IFERROR(' + I + '<=TODAY()+7,FALSE),"Due this week",' +
     'IF((ISNUMBER(' + I + ')=FALSE)*IFERROR(TODAY()-' + G + '>=90,FALSE),"Reactivate",' +
-    'IF(ISNUMBER(MATCH(MONTH(TODAY()),{3,4,10,11},0))*IFERROR(TODAY()-' + G + '>=120,FALSE),"Seasonal",""))))))))})');
+    'IF(ISNUMBER(MATCH(MONTH(TODAY()),{3,4,10,11},0))*IFERROR(TODAY()-' + G + '>=120,FALSE),"Seasonal","")))))))))})');
 
   var dv = function (h, list) {
     sh.getRange(2, col(h), max - 1, 1).setDataValidation(
@@ -748,7 +750,7 @@ function setupClients_() {
     r('=' + J + '="Overdue"', '#F4C7C3'),
     r('=' + J + '="Due this week"', '#FFF6D5'),
     r('=OR(' + J + '="Seasonal",' + J + '="Reactivate")', '#FCE8B2'),
-    r('=' + J + '="Needs info"', '#E8EAF6'),
+    r('=OR(' + J + '="Needs cadence",' + J + '="Needs last service")', '#E8EAF6'),
     r('=OR(' + KS + '="Paused",' + KS + '="Lost")', '#EEEEEE', '#888080')
   ]);
 
@@ -917,7 +919,9 @@ function importClients() {
     address: find(['address', 'street']),
     lastService: find(['last service', 'last appointment', 'last visit', 'last job', 'last booking', 'last completed']),
     lastPackage: find(['last package', 'last service type', 'service', 'package'], ['date', 'last service', 'last appointment']),
-    notes: find(['notes', 'note'])
+    notes: find(['notes', 'note']),
+    visits: find(['visits', 'appointments', 'jobs', 'bookings', 'orders', 'visit count', 'total appointments'], ['last', 'first', 'next', 'date', 'spent', 'revenue', '$']),
+    firstService: find(['first service', 'first appointment', 'first visit', 'first job', 'first booking', 'customer since', 'created'])
   };
   var sh = getClientsSheet_();
   var added = 0, skipped = 0;
@@ -931,6 +935,7 @@ function importClients() {
     var ls = get('lastService') ? new Date(get('lastService')) : '';
     if (ls && isNaN(ls)) ls = '';
     var town = get('town') || (get('address').split(',')[1] || '').trim();
+    var hint = suggestCadence_(get('firstService'), ls, get('visits'));
     var row = CLIENT_HEADERS.map(function (h) {
       switch (h) {
         case 'Name': return name;
@@ -941,7 +946,7 @@ function importClients() {
         case 'Last Service': return ls;
         case 'Last Package': return get('lastPackage');
         case 'Status': return 'Active';
-        case 'Notes': return get('notes') ? 'Imported. ' + get('notes') : 'Imported.';
+        case 'Notes': return ['Imported.', hint, get('notes')].filter(String).join(' ');
         case 'Client Since': return new Date();
         case 'Client ID': return newClientId_();
         default: return '';
@@ -952,6 +957,20 @@ function importClients() {
   }
   say_('Imported ' + added + ' client' + (added === 1 ? '' : 's') + (skipped ? ', skipped ' + skipped + ' already on the list' : '') +
     '. Next: set each client\'s Cadence' + (ix.lastService < 0 ? ' and Last Service date' : '') + ' on the Clients tab.');
+}
+
+/** From first + last visit dates and visit count, suggest the closest cadence. Returns '' if not enough history. */
+function suggestCadence_(firstStr, last, visitsStr) {
+  var visits = parseInt(String(visitsStr).replace(/[^0-9]/g, ''), 10);
+  var first = firstStr ? new Date(firstStr) : null;
+  if (!(last instanceof Date) || !first || isNaN(first) || !(visits >= 2)) {
+    return visits === 1 ? 'Suggested cadence: One-time (1 visit).' : '';
+  }
+  var avg = (last - first) / 864e5 / (visits - 1);
+  if (!(avg > 0)) return '';
+  var best = CADENCE_DAYS.filter(function (c) { return c[1]; })
+    .reduce(function (a, c) { return Math.abs(c[1] - avg) < Math.abs(a[1] - avg) ? c : a; });
+  return 'Suggested cadence: ' + best[0] + ' (' + visits + ' visits, about every ' + Math.round(avg) + ' days).';
 }
 
 function say_(msg) {
