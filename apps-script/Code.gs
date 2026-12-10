@@ -22,7 +22,6 @@ var CONFIG = {
   TEXT_SMS: '+18883408663',
   BOOKING_URL: 'https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly',
   SITE_URL: 'https://olympiadetailing.com',
-  LOGO_URL: 'https://olympiadetailing.com/images/olympia-logo-email.png',
   PROMO_CODE: 'MAINLINE10',
   LEADS_TAB: 'Leads',
   PHOTO_FOLDER_NAME: 'Olympia Detailing - Lead Photos',
@@ -208,7 +207,10 @@ function sendCustomerEmail_(lead) {
 // The script runs under the FROM_EMAIL account (support@), so mail goes out from it directly.
 // If you ever run it under another account, replies still go to FROM_EMAIL.
 function sendAsBusiness_(to, subject, text, html) {
-  MailApp.sendEmail({ to: to, subject: subject, body: text, htmlBody: html, name: CONFIG.BUSINESS_NAME, replyTo: CONFIG.FROM_EMAIL });
+  MailApp.sendEmail({
+    to: to, subject: subject, body: text, htmlBody: html, name: CONFIG.BUSINESS_NAME, replyTo: CONFIG.FROM_EMAIL,
+    inlineImages: { odlogo: Utilities.newBlob(Utilities.base64Decode(LOGO_JPG_BASE64), 'image/jpeg', 'olympia-logo.jpg') }
+  });
 }
 
 function sendOwnerAlert_(lead, customerEmailStatus) {
@@ -258,12 +260,12 @@ function sendOwnerAlert_(lead, customerEmailStatus) {
 
 /* ───────────────────────── EMAIL TEMPLATES (brand system) ───────────────────────── */
 
-var F_HEAD = "font-family:'Barlow Condensed',Impact,'Arial Narrow',Arial,sans-serif;";
-var F_BODY = "font-family:'Barlow',Arial,sans-serif;";
+var F_HEAD = "font-family:Helvetica,Arial,sans-serif;";
+var F_BODY = "font-family:Helvetica,Arial,sans-serif;";
 
 function shell_(preheader, inner) {
   return '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet"></head>' +
+    '</head>' +
     '<body style="margin:0;padding:0;background:#EDEAE8;">' +
     '<div style="display:none;max-height:0;overflow:hidden;">' + esc_(preheader) + '</div>' +
     '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#EDEAE8;"><tr><td align="center" style="padding:16px 8px;">' +
@@ -275,28 +277,28 @@ function shell_(preheader, inner) {
 function headerRow_() {
   return '<tr><td style="background:#1A0A0A;border-bottom:1px solid #2A1A1A;padding:18px 24px;">' +
     '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>' +
-    '<td><img src="' + CONFIG.LOGO_URL + '" alt="Olympia Detailing" width="64" height="64" style="display:block;width:64px;height:64px;border-radius:4px;"></td>' +
-    '<td align="right" valign="middle" style="' + F_HEAD + 'font-size:11px;font-weight:700;letter-spacing:0.14em;color:#888080;text-transform:uppercase;">Wayne, PA · Main Line</td>' +
+    '<td><img src="cid:odlogo" alt="Olympia Detailing" width="64" height="64" style="display:block;width:64px;height:64px;border-radius:4px;"></td>' +
+    '<td align="right" valign="middle" style="' + F_HEAD + 'font-size:11px;font-weight:700;letter-spacing:1px;color:#888080;text-transform:uppercase;">Wayne, PA · Main Line</td>' +
     '</tr></table></td></tr>';
 }
 
 function heroRow_(eyebrow, headlineHtml, subhead) {
   return '<tr><td style="background:#1A0A0A;padding:36px 24px 32px;">' +
     '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:16px;"><tr>' +
-    '<td style="width:28px;height:1px;line-height:1px;font-size:0;background:#7D1E2A;">&nbsp;</td>' +
-    '<td style="padding-left:10px;' + F_HEAD + 'font-size:11px;font-weight:700;letter-spacing:0.18em;color:#888080;text-transform:uppercase;">' + esc_(eyebrow) + '</td>' +
+    '<td style="width:28px;vertical-align:middle;"><div style="height:2px;line-height:2px;font-size:0;background:#7D1E2A;">&nbsp;</div></td>' +
+    '<td style="padding-left:10px;' + F_HEAD + 'font-size:11px;font-weight:700;letter-spacing:1.5px;color:#888080;text-transform:uppercase;">' + esc_(eyebrow) + '</td>' +
     '</tr></table>' +
-    '<div style="' + F_HEAD + 'font-size:42px;font-weight:900;line-height:0.95;text-transform:uppercase;color:#F5F2F0;">' + headlineHtml + '</div>' +
+    '<div style="' + F_HEAD + 'font-size:32px;font-weight:700;line-height:1.15;letter-spacing:0.5px;text-transform:uppercase;color:#F5F2F0;">' + headlineHtml + '</div>' +
     '<p style="' + F_BODY + 'font-size:16px;color:#B0A8A4;line-height:1.6;margin:18px 0 0;">' + esc_(subhead) + '</p>' +
     '</td></tr>';
 }
 
 function ctaButtons_() {
   return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 12px;"><tr>' +
-    '<td style="background:#7D1E2A;"><a href="' + CONFIG.BOOKING_URL + '" style="display:inline-block;padding:16px 32px;' + F_HEAD + 'font-size:15px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#F5F2F0;text-decoration:none;">Book Your Detail →</a></td>' +
+    '<td style="background:#7D1E2A;"><a href="' + CONFIG.BOOKING_URL + '" style="display:inline-block;padding:16px 32px;' + F_HEAD + 'font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#F5F2F0;text-decoration:none;">Book Your Detail →</a></td>' +
     '</tr></table>' +
     '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px;"><tr>' +
-    '<td style="border:1px solid #C8C0BC;"><a href="tel:' + CONFIG.PHONE_TEL + '" style="display:inline-block;padding:15px 32px;' + F_HEAD + 'font-size:15px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#1A0A0A;text-decoration:none;">Call ' + CONFIG.PHONE_DISPLAY + '</a></td>' +
+    '<td style="border:1px solid #C8C0BC;"><a href="tel:' + CONFIG.PHONE_TEL + '" style="display:inline-block;padding:15px 32px;' + F_HEAD + 'font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#1A0A0A;text-decoration:none;">Call ' + CONFIG.PHONE_DISPLAY + '</a></td>' +
     '</tr></table>';
 }
 
@@ -306,8 +308,8 @@ function offerEmailHtml_(first) {
       'Your 10% off<br><span style="color:#7D1E2A;">is locked in.</span>',
       (first ? first + ', your' : 'Your') + ' code is ready. Use it on your first detail or ceramic coating.') +
     '<tr><td style="background:#7D1E2A;padding:22px 24px;" align="center">' +
-    '<div style="' + F_HEAD + 'font-size:12px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#F0C4C8;margin-bottom:10px;">Your code · 10% off</div>' +
-    '<div style="display:inline-block;background:#F5F2F0;padding:10px 26px;' + F_HEAD + 'font-size:30px;font-weight:900;letter-spacing:0.12em;color:#7D1E2A;">' + CONFIG.PROMO_CODE + '</div>' +
+    '<div style="' + F_HEAD + 'font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#F0C4C8;margin-bottom:10px;">Your code · 10% off</div>' +
+    '<div style="display:inline-block;background:#F5F2F0;padding:10px 26px;' + F_HEAD + 'font-size:26px;font-weight:700;letter-spacing:3px;color:#7D1E2A;">' + CONFIG.PROMO_CODE + '</div>' +
     '</td></tr>' +
     '<tr><td style="background:#F5F2F0;padding:30px 24px 24px;">' +
     '<p style="' + F_BODY + 'font-size:16px;color:#1A0A0A;line-height:1.65;margin:0 0 24px;">We come to your driveway or office anywhere on the Main Line. Enter <strong>' + CONFIG.PROMO_CODE + '</strong> when you book online, or mention it when you call.</p>' +
@@ -322,7 +324,7 @@ function contactEmailHtml_(first, lead) {
   if (lead.vehicle || lead.message) {
     recap = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 24px;"><tr>' +
       '<td style="background:#EDEAE8;border-top:3px solid #7D1E2A;padding:14px 16px;">' +
-      '<div style="' + F_HEAD + 'font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#888080;margin-bottom:6px;">Your request</div>' +
+      '<div style="' + F_HEAD + 'font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#888080;margin-bottom:6px;">Your request</div>' +
       (lead.vehicle ? '<div style="' + F_BODY + 'font-size:15px;font-weight:500;color:#1A0A0A;margin-bottom:6px;">' + esc_(lead.vehicle) + '</div>' : '') +
       (lead.message ? '<div style="' + F_BODY + 'font-size:14px;color:#5C5050;line-height:1.6;">' + esc_(truncate_(lead.message, 280)).replace(/\n/g, '<br>') + '</div>' : '') +
       '</td></tr></table>';
@@ -343,18 +345,18 @@ function contactEmailHtml_(first, lead) {
 function signatureRow_() {
   return '<tr><td style="background:#EDEAE8;border-top:1px solid #D6D0CE;padding:24px;">' +
     '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td>' +
-    '<div style="' + F_HEAD + 'font-size:16px;font-weight:700;text-transform:uppercase;color:#1A0A0A;letter-spacing:0.06em;">The Olympia Detailing Team</div>' +
+    '<div style="' + F_HEAD + 'font-size:16px;font-weight:700;text-transform:uppercase;color:#1A0A0A;letter-spacing:0.5px;">The Olympia Detailing Team</div>' +
     '<div style="' + F_BODY + 'font-size:12px;color:#888080;margin-top:2px;">' + CONFIG.PHONE_DISPLAY + ' · <a href="' + CONFIG.SITE_URL + '" style="color:#888080;text-decoration:none;">olympiadetailing.com</a></div>' +
     '<div style="' + F_BODY + 'font-size:12px;color:#888080;margin-top:1px;">Wayne, PA · Serving the Main Line &amp; Greater Philadelphia</div>' +
     '</td><td align="right" valign="middle" width="52">' +
-    '<img src="' + CONFIG.LOGO_URL + '" alt="" width="44" height="44" style="display:block;width:44px;height:44px;border-radius:3px;">' +
+    '<img src="cid:odlogo" alt="" width="44" height="44" style="display:block;width:44px;height:44px;border-radius:3px;">' +
     '</td></tr></table></td></tr>';
 }
 
 function footerRow_() {
   return '<tr><td style="background:#1A0A0A;padding:18px 24px;">' +
     '<p style="' + F_BODY + 'font-size:11px;color:#888080;margin:0;line-height:1.6;">You\'re receiving this because you contacted Olympia Detailing at olympiadetailing.com. Reply to this email to reach our team.</p>' +
-    '<p style="' + F_HEAD + 'font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#5C5050;margin:8px 0 0;">Mobile · Main Line · Philly</p>' +
+    '<p style="' + F_HEAD + 'font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#5C5050;margin:8px 0 0;">Mobile · Main Line · Philly</p>' +
     '</td></tr>';
 }
 
@@ -457,3 +459,6 @@ function linkify_(s) {
     return /^https:\/\//.test(u) ? '<a href="' + esc_(u) + '">Photo ' + (i + 1) + '</a>' : esc_(u);
   }).join(' · ');
 }
+
+// Olympia logo, 128px JPEG, embedded in the email so it shows without any image hosting.
+var LOGO_JPG_BASE64 = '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';
