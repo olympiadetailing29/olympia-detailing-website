@@ -310,12 +310,7 @@ function offerEmailHtml_(first) {
     '<div style="display:inline-block;background:#F5F2F0;padding:10px 26px;' + F_HEAD + 'font-size:30px;font-weight:900;letter-spacing:0.12em;color:#7D1E2A;">' + CONFIG.PROMO_CODE + '</div>' +
     '</td></tr>' +
     '<tr><td style="background:#F5F2F0;padding:30px 24px 24px;">' +
-    '<p style="' + F_BODY + 'font-size:16px;color:#1A0A0A;line-height:1.65;margin:0 0 16px;">We come to your driveway or office anywhere on the Main Line. Enter <strong>' + CONFIG.PROMO_CODE + '</strong> when you book online, or mention it when you call.</p>' +
-    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 24px;"><tr>' +
-    '<td style="border-left:3px solid #7D1E2A;padding:12px 16px;background:#EDEAE8;">' +
-    '<div style="' + F_HEAD + 'font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#7D1E2A;margin-bottom:4px;">Winter paint protection</div>' +
-    '<p style="' + F_BODY + 'font-size:14px;color:#3A2A2A;line-height:1.6;margin:0;">Road salt is corrosive. It etches clear coat and rusts what\'s underneath. Our Performance Detail seals your paint with a 6-month ceramic sealant that keeps salt from bonding.</p>' +
-    '</td></tr></table>' +
+    '<p style="' + F_BODY + 'font-size:16px;color:#1A0A0A;line-height:1.65;margin:0 0 24px;">We come to your driveway or office anywhere on the Main Line. Enter <strong>' + CONFIG.PROMO_CODE + '</strong> when you book online, or mention it when you call.</p>' +
     ctaButtons_() +
     '<p style="' + F_BODY + 'font-size:12px;color:#888080;line-height:1.5;margin:16px 0 0;">First-time customers only. One-time use. Cannot be combined with other offers.</p>' +
     '</td></tr>';
