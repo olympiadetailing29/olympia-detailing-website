@@ -99,7 +99,9 @@ a:hover{opacity:0.8;}
       <label for="smsConsent">I agree to receive recurring automated text messages (appointment confirmations, reminders, service updates, and promotional offers) from OLYMPIA AUTO SERVICES LLC at the phone number provided. Consent is not a condition of purchase. Message frequency varies. Message &amp; data rates may apply. Reply STOP to unsubscribe, HELP for help.</label>
     </div>
 
+    <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"><label>Leave this field empty<input type="text" id="signupWebsite" name="website" tabindex="-1" autocomplete="off"></label></div>
     <button class="btn" id="submitBtn" onclick="doSignup()">Sign Up</button>
+    <div class="err" id="sendErr" role="alert" style="text-align:center;margin-top:0.6rem;">That didn't go through. Tap Sign Up again, or call <a href="tel:6106089501" style="color:inherit;font-weight:700;">(610) 608-9501</a>.</div>
 
     <div class="disclaimer">
       <p>By signing up for Olympia Detailing SMS alerts (if you check the box above), you consent to receive recurring autodialed marketing messages to your mobile device. Consent is not required to sign up or to purchase. Msg &amp; data rates may apply. <a href="/terms.html">Terms &amp; Conditions</a> · <a href="/privacy-policy.html">Privacy Policy</a>.</p>
@@ -126,25 +128,26 @@ a:hover{opacity:0.8;}
   <div class="legal"><a href="/privacy-policy.html">Privacy Policy</a> · <a href="/terms.html">Terms &amp; Conditions</a> · <a href="/">Home</a></div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
-const SHEET_URL = 'https://script.google.com/macros/s/AKfycbw_KavjvA7JJSeyH6lTL-MAYvuuh6lUhXCylyCidG9_FK68wg_3lu-6-0gIznMryLcd/exec';
-const FORMSPREE_URL = 'https://formspree.io/f/xojzkvnv';
-const EMAILJS_SERVICE_ID  = 'service_dyhngd9';
-const EMAILJS_TEMPLATE_ID = 'template_fa6kfx4';
-const EMAILJS_PUBLIC_KEY  = 'UCfvjrm5GF1fi-gY2';
+// Posts to the same Google Apps Script web app as the main site forms (source: apps-script/Code.gs).
+// It logs the lead to the Google Sheet, emails the 10% code, and alerts the owner.
+var OLYMPIA_LEADS_URL = 'PASTE_WEB_APP_URL_HERE';
+var OLYMPIA_LOADED_AT = Date.now();
 
 function doSignup() {
   var email   = document.getElementById('email').value.trim();
   var phone   = document.getElementById('phone').value.trim();
   var consent = document.getElementById('smsConsent').checked;
+  var trap    = document.getElementById('signupWebsite');
+  var sendErr = document.getElementById('sendErr');
   var btn     = document.getElementById('submitBtn');
 
   document.getElementById('emailErr').style.display='none';
   document.getElementById('phoneErr').style.display='none';
+  sendErr.style.display='none';
 
   var valid = true;
-  if (!email || email.indexOf('@') < 1 || email.indexOf('.') < 0) { document.getElementById('emailErr').style.display='block'; valid=false; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { document.getElementById('emailErr').style.display='block'; valid=false; }
   var digits = phone.replace(/\D/g,'');
   if (digits.length < 10) { document.getElementById('phoneErr').style.display='block'; valid=false; }
   if (!valid) return;
@@ -152,31 +155,26 @@ function doSignup() {
   btn.textContent = 'Signing you up...';
   btn.disabled = true;
 
-  var note = 'Sign-up page: 10% off (code MAINLINE10). SMS consent: ' + (consent ? 'Yes' : 'No');
-
-  // Log to the Google Sheet and email the lead via Formspree, like the contact form
-  fetch(SHEET_URL, {
+  fetch(OLYMPIA_LEADS_URL, {
     method: 'POST',
-    mode: 'no-cors',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ date: new Date().toLocaleString(), name: '', phone: phone, email: email, vehicle: '', challenge: note, tried: '', why: '', photos: '' })
-  }).catch(function(err){ console.log('Sheet log error:', err); });
-  fetch(FORMSPREE_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify({ email: email, _replyto: email, phone: phone, message: note, page: 'Sign-up page' })
-  }).catch(function(err){ console.warn('Formspree error:', err); });
-
-  // Email the 10% code with the same EmailJS template as the site popup
-  if (typeof emailjs === 'undefined') { showSuccess(consent); return; }
-  emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-    to_email:   email,
-    to_name:    'there',
-    phone:      phone,
-    promo_code: 'MAINLINE10',
-    from_name:  'Olympia Detailing',
-    reply_to:   'olympiadetailing@gmail.com'
-  }, EMAILJS_PUBLIC_KEY).then(function(){ showSuccess(consent); }, function(err){ console.warn('EmailJS error:', err); showSuccess(consent); });
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      source: 'signup', email: email, phone: phone, smsConsent: consent,
+      page: 'Sign-up page', pageUrl: location.href, elapsed: Date.now() - OLYMPIA_LOADED_AT,
+      website: trap ? trap.value : ''
+    })
+  })
+  .then(function(res){ return res.json(); })
+  .then(function(result){
+    if (!result.ok) throw new Error(result.error || 'Sign-up not saved');
+    showSuccess(consent);
+  })
+  .catch(function(err){
+    console.warn('Sign-up error:', err);
+    btn.textContent = 'Sign Up';
+    btn.disabled = false;
+    sendErr.style.display = 'block';
+  });
 }
 
 function showSuccess(consent) {
