@@ -178,8 +178,6 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
-<!-- EmailJS SDK — for popup lead capture email sending -->
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
 :root {
   --gold: #722F37;
@@ -1009,6 +1007,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;margin-top:2.5rem;" class="city-form-grid">
       <div>
         <div id="contactForm" style="display:flex;flex-direction:column;gap:1.2rem;">
+          <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"><label>Leave this field empty<input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off"></label></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
             <div><label style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">Your Name *</label><input type="text" id="contactName" placeholder="First and last" style="width:100%;padding:0.8rem 1rem;border:1px solid var(--border);background:#fff;font-size:0.9rem;font-family:inherit;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'"></div>
             <div><label style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">Phone *</label><input type="tel" id="contactPhone" placeholder="(___) ___-____" style="width:100%;padding:0.8rem 1rem;border:1px solid var(--border);background:#fff;font-size:0.9rem;font-family:inherit;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'"></div>
@@ -1027,6 +1026,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
             <div id="contactUploadedPhotos" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.8rem;"></div>
           </div>
           <button id="contactSubmitBtn" onclick="submitContactForm()" class="btn-primary" style="width:100%;text-align:center;padding:1rem;margin-top:0.5rem;font-size:0.85rem;">Send Message</button>
+          <div id="contactSendError" role="alert" style="display:none;color:#c0392b;font-size:0.82rem;margin-top:0.6rem;text-align:center;line-height:1.5;">Message didn't send. Tap Send Message again, or call <a href="tel:6106089501" style="color:inherit;font-weight:700;">(610) 608-9501</a>.</div>
           <div id="contactSuccess" style="display:none;text-align:center;padding:2rem 0;">
             <div style="width:64px;height:64px;background:rgba(114,47,55,0.1);border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;"><svg viewBox="0 0 24 24" width="28" height="28" stroke="var(--gold)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
             <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:1px;margin-bottom:0.5rem;">MESSAGE <span style="color:var(--gold);">RECEIVED</span></div>
@@ -1213,9 +1213,11 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
             style="width:100%;border:1px solid var(--border);border-radius:2px;padding:0.75rem 1rem;font-size:0.9rem;font-family:'Barlow',sans-serif;outline:none;transition:border-color 0.2s;"
             onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'"
             onkeydown="if(event.key==='Enter')popupSubmit()">
+          <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"><label>Leave this field empty<input type="text" id="popupWebsite" name="website" tabindex="-1" autocomplete="off"></label></div>
           <div id="popupPhoneError" style="color:#c0392b;font-size:0.78rem;margin-top:0.4rem;display:none;">Please enter a valid phone number.</div>
         </div>
         <button class="btn-primary" onclick="popupSubmit()" id="popupSubmitBtn" style="width:100%;text-align:center;">Send My Code</button>
+        <div id="popupSendError" role="alert" style="display:none;color:#c0392b;font-size:0.82rem;margin-top:0.6rem;text-align:center;line-height:1.5;">That didn't go through. Tap Send My Code again, or call <a href="tel:6106089501" style="color:inherit;font-weight:700;">(610) 608-9501</a>.</div>
         <div class="popup-footer">
           <button class="popup-dismiss" onclick="closePopup()">No thanks</button>
         </div>
@@ -1379,41 +1381,34 @@ window.popupNextStep1 = function() {
 }
 
 // ─── LEAD CAPTURE ───
-// Popup leads go where contact-form leads go: a row in the Google Sheet log and a Formspree email.
 window.OLYMPIA_PAGE_CITY = 'King of Prussia';
 
-window.saveLead = function(lead) {
-  var page = window.OLYMPIA_PAGE_CITY || 'Main Site';
-  fetch('https://script.google.com/macros/s/AKfycbw_KavjvA7JJSeyH6lTL-MAYvuuh6lUhXCylyCidG9_FK68wg_3lu-6-0gIznMryLcd/exec', {
-    method: 'POST',
-    mode: 'no-cors',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      date: new Date().toLocaleString(),
-      name: lead.name || '',
-      phone: lead.phone || '',
-      email: lead.email || '',
-      vehicle: '',
-      challenge: lead.note + ' (' + page + ')',
-      tried: '',
-      why: '',
-      photos: ''
-    })
-  }).catch(function(err) { console.log('Sheet log error:', err); });
+// All site forms post to one Google Apps Script web app (source: apps-script/Code.gs).
+// It logs the lead to the Google Sheet, emails the customer a confirmation, and alerts the owner.
+var OLYMPIA_LEADS_URL = 'https://script.google.com/macros/s/AKfycbygzgZNsZY66COJx5iCo3R4QCd3darsQQnLpM4Rj4WTm49ipHCBLj3zZt3x1Zwn7k0/exec';
+var OLYMPIA_LOADED_AT = Date.now();
 
-  var emailData = { name: lead.name || 'Not provided', phone: lead.phone || 'Not provided', message: lead.note, page: page };
-  if (lead.email) { emailData.email = lead.email; emailData._replyto = lead.email; }
-  fetch('https://formspree.io/f/xojzkvnv', {
+window.sendLead = function(lead) {
+  lead.page = window.OLYMPIA_PAGE_CITY || 'Main Site';
+  lead.pageUrl = location.href;
+  lead.elapsed = Date.now() - OLYMPIA_LOADED_AT;
+  return fetch(OLYMPIA_LEADS_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify(emailData)
-  }).catch(function(err) { console.warn('Formspree error:', err); });
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(lead)
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(result) {
+    if (!result.ok) throw new Error(result.error || 'Lead not saved');
+    return result;
+  });
 };
 
-// Step 2 — validate phone, send email via EmailJS, show success
+// Step 2 — validate phone, send the lead, show the code
 window.popupSubmit = function() {
   const phoneInput = document.getElementById('popupPhone');
   const errEl = document.getElementById('popupPhoneError');
+  const sendErr = document.getElementById('popupSendError');
   const submitBtn = document.getElementById('popupSubmitBtn');
   const phone = phoneInput.value.trim();
   const digits = phone.replace(/\D/g, '');
@@ -1423,44 +1418,25 @@ window.popupSubmit = function() {
     return;
   }
   errEl.style.display = 'none';
+  if (sendErr) sendErr.style.display = 'none';
   phoneInput.style.borderColor = 'var(--border)';
 
   const email = document.getElementById('popupEmail').value.trim();
   const name = document.getElementById('popupName').value.trim();
+  const trap = document.getElementById('popupWebsite');
   submitBtn.textContent = 'Sending...';
   submitBtn.disabled = true;
 
-  // ── Save the lead (Google Sheet + Formspree email) ──
-  saveLead({ name: name, email: email, phone: phone, note: '10% off popup sign-up (code MAINLINE10)' });
-
-  // ── EmailJS send ──
-  // SETUP REQUIRED: Sign up at emailjs.com, create a service + template, replace the IDs below
-  // Template variables used: {{to_email}}, {{phone}}, {{promo_code}}
-  const EMAILJS_SERVICE_ID  = 'service_dyhngd9';
-  const EMAILJS_TEMPLATE_ID = 'template_fa6kfx4';
-  const EMAILJS_PUBLIC_KEY  = 'UCfvjrm5GF1fi-gY2';
-
-  if (typeof emailjs !== 'undefined' && EMAILJS_SERVICE_ID !== 'YOUR_SERVICE_ID') {
-    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-      to_email:   email,
-      to_name:    name,
-      phone:      phone,
-      promo_code: 'MAINLINE10',
-      from_name:  'Olympia Detailing',
-      reply_to:   'olympiadetailing@gmail.com'
-    }, EMAILJS_PUBLIC_KEY)
+  sendLead({ source: 'popup', name: name, email: email, phone: phone, website: trap ? trap.value : '' })
     .then(function() {
       showPopupSuccess(email, name);
-    }, function(error) {
-      // Fallback — still show success, log error
-      console.warn('EmailJS error:', error);
-      showPopupSuccess(email, name);
+    })
+    .catch(function(err) {
+      console.warn('Lead error:', err);
+      submitBtn.textContent = 'Send My Code';
+      submitBtn.disabled = false;
+      if (sendErr) sendErr.style.display = 'block';
     });
-  } else {
-    // EmailJS not yet configured — show success anyway, leads still captured in console
-    console.log('LEAD CAPTURED — Name:', name, '| Email:', email, '| Phone:', phone);
-    showPopupSuccess(email, name);
-  }
 }
 
 window.showPopupSuccess = function(email, name) {
@@ -1472,8 +1448,8 @@ window.showPopupSuccess = function(email, name) {
 }
 
 // ── CONTACT FORM ──
-// Photos are shrunk in the browser, then saved to Google Drive by the Apps Script web app at CONTACT_UPLOAD_URL.
-var CONTACT_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbyUzgi95XUZcr_J8O0nZMibDHJVzHd7UZnOY-v64XIBw96Q-lTT8y_r3Ix0BXaADbt1/exec';
+// Photos are shrunk in the browser, then saved to a private Google Drive folder by the same Apps Script web app.
+var CONTACT_UPLOAD_URL = OLYMPIA_LEADS_URL;
 var CONTACT_MAX_PHOTOS = 5;
 var contactUploadedUrls = [];
 var contactPendingUploads = 0;
@@ -1559,7 +1535,7 @@ function uploadContactPhoto(file) {
       return fetch(CONTACT_UPLOAD_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ name: file.name, type: blob === file ? originalType : 'image/jpeg', data: data })
+        body: JSON.stringify({ action: 'upload', name: file.name, type: blob === file ? originalType : 'image/jpeg', data: data })
       });
     });
   }).then(function(res) { return res.json(); })
@@ -1607,54 +1583,33 @@ window.submitContactForm = function() {
   btn.textContent = 'Sending...';
   btn.disabled = true;
 
-  // ── LOG TO GOOGLE SHEET ──
-  var SHEET_URL = 'https://script.google.com/macros/s/AKfycbw_KavjvA7JJSeyH6lTL-MAYvuuh6lUhXCylyCidG9_FK68wg_3lu-6-0gIznMryLcd/exec';
-  if (SHEET_URL !== 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
-    fetch(SHEET_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        date: new Date().toLocaleString(),
-        name: name,
-        phone: phone,
-        email: email,
-        vehicle: vehicle || '',
-        challenge: challenge,
-        tried: tried || '',
-        why: why || '',
-        photos: contactUploadedUrls.join(', ')
-      })
-    }).catch(function(err) { console.log('Sheet log error:', err); });
-  }
+  const sendErr = document.getElementById('contactSendError');
+  const trap = document.getElementById('contactWebsite');
+  if (sendErr) sendErr.style.display = 'none';
 
-  // ── FORMSPREE EMAIL DELIVERY ──
-  fetch('https://formspree.io/f/xojzkvnv', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify({
-      name: name,
-      phone: phone,
-      email: email,
-      _replyto: email,
-      vehicle: vehicle || 'Not provided',
-      message: challenge,
-      tried: tried || 'Not answered',
-      why: why || 'Not answered',
-      photos: contactUploadedUrls.length > 0 ? contactUploadedUrls.join(', ') : 'None',
-      page: window.OLYMPIA_PAGE_CITY || 'Main Site'
-    })
+  sendLead({
+    source: 'contact',
+    name: name,
+    phone: phone,
+    email: email,
+    vehicle: vehicle,
+    message: challenge,
+    tried: tried,
+    why: why,
+    photos: contactUploadedUrls.join(', '),
+    website: trap ? trap.value : ''
   })
-  .then(function(res) {
+  .then(function() {
     document.getElementById('contactForm').querySelectorAll('input,textarea,button').forEach(function(el) { el.style.display = 'none'; });
     document.getElementById('contactForm').querySelectorAll('label,div').forEach(function(el) { if (!el.id) el.style.display = 'none'; });
+    if (sendErr) sendErr.style.display = 'none';
     document.getElementById('contactSuccess').style.display = 'block';
   })
   .catch(function(err) {
-    console.warn('Formspree error:', err);
-    document.getElementById('contactForm').querySelectorAll('input,textarea,button').forEach(function(el) { el.style.display = 'none'; });
-    document.getElementById('contactForm').querySelectorAll('label,div').forEach(function(el) { if (!el.id) el.style.display = 'none'; });
-    document.getElementById('contactSuccess').style.display = 'block';
+    console.warn('Lead error:', err);
+    btn.textContent = 'Send Message';
+    btn.disabled = false;
+    if (sendErr) sendErr.style.display = 'block';
   });
 }
 
