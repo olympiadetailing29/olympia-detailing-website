@@ -1049,8 +1049,12 @@ function say_(msg) {
 
 /** Short, ready-to-send text for each flag. Team voice, assumptive close. */
 function clientMessage_(c, flag) {
-  var first = firstName_(c.name) || 'there';
-  var car = c.vehicle ? 'your ' + c.vehicle : 'your vehicle';
+  var first = greetName_(c.name);
+  // "BMW X7, Honda CRV" -> "your vehicles"; drop placeholders like "don't know yet".
+  var cars = String(c.vehicle || '').split(/\s*(?:,|&|\/|\band\b)\s*/i)
+    .filter(function (v) { return v && !/don'?t know|unknown|^n\/?a$|^tbd$/i.test(v); });
+  var many = cars.length > 1 || /^\d+\s/.test(cars[0] || '');
+  var car = many ? 'your vehicles' : cars.length ? 'your ' + cars[0] : 'your vehicle';
   var days = nextSlots_();
   var close = 'We have ' + days[0] + ' or ' + days[1] + ' open. Which works better?';
   var month = Number(Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'M'));
@@ -1058,7 +1062,7 @@ function clientMessage_(c, flag) {
   switch (flag) {
     case 'Overdue':
     case 'Due this week':
-      return 'Hi ' + first + ', Olympia Detailing here. ' + cap_(car) + ' is due for its ' +
+      return 'Hi ' + first + ', Olympia Detailing here. ' + cap_(car) + (many ? ' are due for their ' : ' is due for its ') +
         (c.cadence && c.cadence !== 'One-time' ? c.cadence.toLowerCase() + ' ' : '') + 'detail. ' + close;
     case 'Seasonal':
       return 'Hi ' + first + ', Olympia Detailing here. ' + (spring
@@ -1066,7 +1070,7 @@ function clientMessage_(c, flag) {
         : 'Salt season is close. Let\'s get protection on ' + car + ' before the trucks roll. ') + close;
     default:
       return 'Hi ' + first + ', Olympia Detailing here. It\'s been a while since we had ' + car +
-        ' dialed in. Let\'s get it back to showroom standard. ' + close;
+        ' dialed in. Let\'s get ' + (many ? 'them' : 'it') + ' back to showroom standard. ' + close;
   }
 }
 
@@ -1131,6 +1135,14 @@ function formatPhone_(p) {
 function firstName_(name) {
   var f = clean_(name).split(/\s+/)[0] || '';
   return f ? f.charAt(0).toUpperCase() + f.slice(1) : '';
+}
+
+// "Mrs Blackwell" -> "Mrs Blackwell", "jane doe" -> "Jane", "" -> "there"
+function greetName_(name) {
+  var parts = clean_(name).split(/\s+/).filter(String);
+  if (!parts.length) return 'there';
+  if (/^(mr|mrs|ms|miss|dr)\.?$/i.test(parts[0]) && parts[1]) return cap_(parts[0].toLowerCase()) + ' ' + cap_(parts[parts.length - 1]);
+  return firstName_(name);
 }
 
 function truncate_(s, n) {
