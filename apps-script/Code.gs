@@ -931,14 +931,23 @@ function importClients() {
     firstService: find(['first service', 'first appointment', 'first visit', 'first job', 'first booking', 'customer since', 'created'])
   };
   var sh = getClientsSheet_();
-  var added = 0, skipped = 0;
+  var added = 0, skipped = 0, batch = [];
+  // Existing clients, keyed by email and phone, read once.
+  var known = {};
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues().forEach(function (v) {
+    var e = String(v[2] || '').toLowerCase(), p = String(v[1] || '').replace(/\D/g, '').slice(-10);
+    if (e) known[e] = 1;
+    if (p.length === 10) known[p] = 1;
+  });
   for (var r = 1; r < data.length; r++) {
     var d = data[r];
     var get = function (k) { return ix[k] > -1 ? String(d[ix[k]] || '').trim() : ''; };
     var name = get('name') || [get('first'), get('last')].join(' ').trim();
     var email = get('email').toLowerCase(), digits = get('phone').replace(/\D/g, '').slice(-10);
     if (!name && !email && !digits) continue;
-    if (findClientRow_(email, digits)) { skipped++; continue; }
+    if ((email && known[email]) || (digits.length === 10 && known[digits])) { skipped++; continue; }
+    if (email) known[email] = 1;
+    if (digits.length === 10) known[digits] = 1;
     var ls = get('lastService') ? new Date(get('lastService')) : '';
     if (ls && isNaN(ls)) ls = '';
     var town = get('town') || (get('address').split(',')[1] || '').trim();
@@ -959,8 +968,15 @@ function importClients() {
         default: return '';
       }
     });
-    writeClientRow_(sh, row);
+    batch.push(row);
     added++;
+  }
+  if (batch.length) {
+    var start = sh.getLastRow() + 1, iDue = CLIENT_HEADERS.indexOf('Next Due');
+    if (start + batch.length - 1 > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), start + batch.length - sh.getMaxRows() + 50);
+    sh.getRange(start, 1, batch.length, iDue).setValues(batch.map(function (row) { return row.slice(0, iDue).map(safeCell_); }));
+    sh.getRange(start, iDue + 3, batch.length, CLIENT_HEADERS.length - iDue - 2)
+      .setValues(batch.map(function (row) { return row.slice(iDue + 2).map(safeCell_); }));
   }
   say_('Imported ' + added + ' client' + (added === 1 ? '' : 's') + (skipped ? ', skipped ' + skipped + ' already on the list' : '') +
     '. Next: set each client\'s Cadence' + (ix.lastService < 0 ? ' and Last Service date' : '') + ' on the Clients tab.');
