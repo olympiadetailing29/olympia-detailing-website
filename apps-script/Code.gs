@@ -534,7 +534,12 @@ function onEdit(e) {
 }
 
 /**
- * Daily 8 AM email: leads still New, lead follow-ups due, and clients due / overdue / to reactivate.
+ * Daily 8 AM email, built to be worked top to bottom on a phone:
+ *   1. OVERDUE CLIENTS: every one, most overdue first, with due date and days overdue.
+ *   2. DUE IN THE NEXT 7 DAYS: soonest first, with due date.
+ *   3. New leads not contacted, then lead follow-ups due today or earlier.
+ *   4. Worth a check-in: seasonal / reactivate (capped).
+ *   Footer: how many clients still need a cadence, so they start showing up.
  * Each client has one-tap Text (pre-written message), Call, Email and "Mark reached out" links.
  * Sends nothing when all clear.
  */
@@ -543,13 +548,21 @@ function dailyDigest() {
   var url = ss.getUrl();
   var F = 'font-family:Helvetica,Arial,sans-serif;';
   var fmt = function (d) { return d instanceof Date ? Utilities.formatDate(d, CONFIG.TIMEZONE, 'MMM d') : ''; };
-  var section = function (title, count) {
-    return '<tr><td style="padding:18px 0 4px;' + F + 'font-size:12px;letter-spacing:1px;color:#7D1E2A;font-weight:bold;">' + title + ' (' + count + ')</td></tr>';
+  var fmtDay = function (d) { return d instanceof Date ? Utilities.formatDate(d, CONFIG.TIMEZONE, 'EEE MMM d') : ''; };
+  var section = function (title, count, color) {
+    return '<tr><td style="padding:22px 0 4px;' + F + 'font-size:12px;letter-spacing:1px;color:' + (color || '#7D1E2A') +
+      ';font-weight:bold;border-bottom:2px solid ' + (color || '#7D1E2A') + ';">' + title + ' (' + count + ')</td></tr>';
   };
   var btn = function (href, label) {
     return '<a href="' + href + '" style="display:inline-block;border:1px solid #C8C0BC;color:#1A0A0A;padding:6px 12px;margin:6px 6px 0 0;text-decoration:none;font-size:13px;font-weight:bold;">' + label + '</a>';
   };
+  var note = function (s) {
+    return '<tr><td style="padding:10px 0;' + F + 'font-size:13px;color:#5C5050;">' + s + '</td></tr>';
+  };
   var tel10 = function (p) { return String(p || '').replace(/\D/g, '').slice(-10); };
+  var plural = function (n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); };
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var daysFrom = function (d) { return Math.round((d - today) / 864e5); }; // negative = in the past
 
   // Leads
   var fresh = [], due = [];
@@ -573,22 +586,27 @@ function dailyDigest() {
       (r[li('Email')] ? btn('mailto:' + esc_(r[li('Email')]), 'Email') : '') + '</td></tr>';
   };
 
-  // Clients
-  var cs = getClientsSheet_(), cl = cs.getLastRow(), clients = [];
+  // Clients, bucketed by the Flag column (a live formula on the Clients tab).
+  var cs = getClientsSheet_(), cl = cs.getLastRow();
   var ci = function (h) { return CLIENT_HEADERS.indexOf(h); };
+  var overdue = [], upcoming = [], checkin = [], counts = { 'Needs cadence': 0, 'Needs last service': 0, 'Reached out': 0 };
   if (cl >= 2) cs.getRange(2, 1, cl - 1, CLIENT_HEADERS.length).getValues().forEach(function (r, i) {
     var flag = r[ci('Flag')];
-    var rank = FLAG_ORDER.indexOf(flag);
-    if (!r[ci('Name')] || rank < 0 || SETUP_FLAGS.indexOf(flag) > -1) return;
-    clients.push({ rank: rank, flag: flag, name: r[ci('Name')], phone: r[ci('Phone')], email: r[ci('Email')],
+    if (!r[ci('Name')]) return;
+    if (counts.hasOwnProperty(flag)) { counts[flag]++; return; }
+    var c = { flag: flag, name: r[ci('Name')], phone: r[ci('Phone')], email: r[ci('Email')],
       vehicle: r[ci('Vehicle')], cadence: r[ci('Cadence')], last: r[ci('Last Service')], pkg: r[ci('Last Package')],
-      next: r[ci('Next Due')], id: r[ci('Client ID')], row: i + 2 });
+      next: r[ci('Next Due')], id: r[ci('Client ID')], row: i + 2 };
+    if (flag === 'Overdue') overdue.push(c);
+    else if (flag === 'Due this week') upcoming.push(c);
+    else if (flag === 'Seasonal' || flag === 'Reactivate') checkin.push(c);
   });
-  clients.sort(function (a, b) { return a.rank - b.rank || (a.next || a.last || 0) - (b.next || b.last || 0); });
-  var needsInfo = 0;
-  if (cl >= 2) cs.getRange(2, ci('Flag') + 1, cl - 1, 1).getValues().forEach(function (r) { if (SETUP_FLAGS.indexOf(r[0]) > -1) needsInfo++; });
+  var byNext = function (a, b) { return (a.next || 0) - (b.next || 0); };
+  overdue.sort(byNext);   // oldest due date = most overdue, first
+  upcoming.sort(byNext);  // soonest first
+  checkin.sort(function (a, b) { return (a.last || 0) - (b.last || 0); });
 
-  var total = fresh.length + due.length + clients.length;
+  var total = overdue.length + upcoming.length + checkin.length + fresh.length + due.length;
   if (!total) return;
 
   // "Mark reached out" opens the client's Last Reached Out cell in the Sheet (tap it, pick today).
@@ -596,53 +614,79 @@ function dailyDigest() {
   var rowLink = function (c) {
     return url.replace(/\/edit.*$/, '') + '/edit#gid=' + cs.getSheetId() + '&range=' + colLetter_(ci('Last Reached Out') + 1) + c.row;
   };
-  var clientLine = function (c) {
+  var clientLine = function (c, when) {
     var t = tel10(c.phone), msg = clientMessage_(c, c.flag);
-    var why = c.flag === 'Overdue' ? 'Overdue since ' + fmt(c.next)
-      : c.flag === 'Due this week' ? 'Due ' + fmt(c.next)
-      : c.flag === 'Seasonal' ? 'Seasonal detail · last service ' + fmt(c.last)
-      : 'No visit since ' + fmt(c.last);
+    var detail = [c.cadence, c.pkg ? 'last: ' + esc_(c.pkg) + (c.last ? ' (' + fmt(c.last) + ')' : '') : (c.last ? 'last visit ' + fmt(c.last) : '')]
+      .filter(String).join(' &middot; ');
     return '<tr><td style="padding:10px 0;border-bottom:1px solid #D6D0CE;' + F + 'font-size:14px;color:#1A0A0A;line-height:1.5;">' +
       '<b>' + esc_(c.name) + '</b>' + (c.vehicle ? ' &middot; ' + esc_(c.vehicle) : '') + '<br>' +
-      '<span style="color:#5C5050;">' + why + (c.pkg ? ' &middot; last: ' + esc_(c.pkg) : '') + (c.cadence ? ' &middot; ' + esc_(c.cadence) : '') + '</span><br>' +
-      '<span style="color:#5C5050;font-style:italic;">"' + esc_(msg) + '"</span><br>' +
+      when + (detail ? '<br><span style="color:#5C5050;font-size:13px;">' + detail + '</span>' : '') + '<br>' +
+      '<span style="color:#5C5050;font-style:italic;font-size:13px;">"' + esc_(msg) + '"</span><br>' +
       (t ? btn('sms:+1' + t + '?&body=' + encodeURIComponent(msg), 'Text') + btn('tel:+1' + t, 'Call') : '') +
       (c.email ? btn('mailto:' + esc_(c.email) + '?subject=' + encodeURIComponent('Olympia Detailing') + '&body=' +
         encodeURIComponent(msg + '\n\nBook online: ' + CONFIG.BOOKING_URL + '\n' + CONFIG.PHONE_DISPLAY), 'Email') : '') +
       btn(rowLink(c), 'Mark reached out') +
       '</td></tr>';
   };
+  var overdueWhen = function (c) {
+    var d = -daysFrom(c.next);
+    return '<span style="color:#7D1E2A;font-weight:bold;">Due ' + fmt(c.next) + ' &middot; ' + plural(d, 'day') + ' overdue</span>';
+  };
+  var upcomingWhen = function (c) {
+    var d = daysFrom(c.next);
+    return '<span style="color:#1A0A0A;font-weight:bold;">Due ' + fmtDay(c.next) + ' &middot; ' +
+      (d <= 0 ? 'today' : d === 1 ? 'tomorrow' : 'in ' + d + ' days') + '</span>';
+  };
+  var checkinWhen = function (c) {
+    return '<span style="color:#5C5050;font-weight:bold;">' + (c.flag === 'Seasonal' ? 'Seasonal detail' : 'Win back') +
+      ' &middot; no visit since ' + fmt(c.last) + '</span>';
+  };
 
+  // Gmail clips emails over ~100 KB; past this many rows the rest go to the Due This Week tab.
+  var MAX_ROWS = 60, MAX_CHECKIN = 10;
+  var more = function (n) { return n > 0 ? note('+ ' + n + ' more on the <a href="' + url + '#gid=' + (ss.getSheetByName(CONFIG.DUE_TAB) || cs).getSheetId() + '" style="color:#7D1E2A;">Due This Week tab</a>.') : ''; };
   var rows = '';
-  // Keep the email workable: most urgent first, capped. The rest are on the Due This Week tab.
-  var MAX_CLIENTS = 15;
-  if (clients.length) rows += section('CLIENTS TO REACH', clients.length) + clients.slice(0, MAX_CLIENTS).map(clientLine).join('') +
-    (clients.length > MAX_CLIENTS ? '<tr><td style="padding:10px 0;' + F + 'font-size:13px;color:#5C5050;">+ ' + (clients.length - MAX_CLIENTS) +
-      ' more on the Due This Week tab.</td></tr>' : '');
+  if (overdue.length) rows += section('OVERDUE CLIENTS', overdue.length) +
+    overdue.slice(0, MAX_ROWS).map(function (c) { return clientLine(c, overdueWhen(c)); }).join('') + more(overdue.length - MAX_ROWS);
+  var room = Math.max(MAX_ROWS - overdue.length, 15);
+  if (upcoming.length) rows += section('DUE IN THE NEXT 7 DAYS', upcoming.length, '#1A0A0A') +
+    upcoming.slice(0, room).map(function (c) { return clientLine(c, upcomingWhen(c)); }).join('') + more(upcoming.length - room);
   if (fresh.length) rows += section('NEW LEADS NOT CONTACTED', fresh.length) + fresh.map(function (r) {
     var days = Math.floor((new Date() - r[li('Received')]) / 864e5);
-    return leadLine(r, 'In since ' + fmt(r[li('Received')]) + (days >= 1 ? ' (' + days + ' day' + (days > 1 ? 's' : '') + ')' : ' (today)'));
+    return leadLine(r, 'In since ' + fmt(r[li('Received')]) + (days >= 1 ? ' (' + plural(days, 'day') + ')' : ' (today)'));
   }).join('');
-  if (due.length) rows += section('LEAD FOLLOW-UPS DUE', due.length) + due.map(function (r) {
+  if (due.length) rows += section('LEAD FOLLOW-UPS DUE', due.length, '#1A0A0A') + due.map(function (r) {
     return leadLine(r, r[li('Status')] + ' &middot; follow-up ' + fmt(r[li('Follow-up Date')]) + (r[li('Notes')] ? ' &middot; ' + esc_(truncate_(r[li('Notes')], 120)) : ''));
   }).join('');
-  if (needsInfo) rows += '<tr><td style="padding:14px 0 0;' + F + 'font-size:13px;color:#5C5050;">' + needsInfo +
-    ' client' + (needsInfo > 1 ? 's are' : ' is') + ' missing a Cadence or Last Service date, so they can\'t be scheduled yet.</td></tr>';
+  if (checkin.length) rows += section('WORTH A CHECK-IN', checkin.length, '#5C5050') +
+    checkin.slice(0, MAX_CHECKIN).map(function (c) { return clientLine(c, checkinWhen(c)); }).join('') + more(checkin.length - MAX_CHECKIN);
 
+  var foot = [];
+  if (counts['Reached out']) foot.push(plural(counts['Reached out'], 'client') + ' reached out to in the last 7 days (hidden for a week while you wait on a reply).');
+  if (counts['Needs cadence']) foot.push('<b>' + plural(counts['Needs cadence'], 'client') + ' still need a cadence.</b> Pick one on the Clients tab and they start showing up here when due.');
+  if (counts['Needs last service']) foot.push(plural(counts['Needs last service'], 'client') + ' have a cadence but no Last Service date.');
+  rows += '<tr><td style="padding-top:18px;"></td></tr>' + foot.map(note).join('');
+
+  var head = [overdue.length ? overdue.length + ' overdue' : '', upcoming.length ? upcoming.length + ' due this week' : '',
+    (fresh.length + due.length) ? plural(fresh.length + due.length, 'lead') : ''].filter(String);
+  if (!head.length) head.push(plural(checkin.length, 'check-in'));
   var html = '<table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">' +
-    '<tr><td style="' + F + 'font-size:18px;font-weight:bold;color:#1A0A0A;padding-bottom:4px;">Today: ' +
-    clients.length + ' client' + (clients.length === 1 ? '' : 's') + ', ' + (fresh.length + due.length) + ' lead' + (fresh.length + due.length === 1 ? '' : 's') + '</td></tr>' +
+    '<tr><td style="' + F + 'font-size:18px;font-weight:bold;color:#1A0A0A;padding-bottom:4px;">Today: ' + head.join(' &middot; ') + '</td></tr>' +
     rows +
     '<tr><td style="padding-top:18px;"><a href="' + url + '" style="display:inline-block;background:#7D1E2A;color:#F5F2F0;padding:12px 22px;text-decoration:none;' + F + 'font-weight:bold;font-size:14px;">Open CRM</a></td></tr></table>';
+
+  var tline = function (c, when) { return c.name + ' ' + (c.phone || '') + ' - ' + when + '\n  "' + clientMessage_(c, c.flag) + '"'; };
   var text = [].concat(
-    clients.slice(0, 15).map(function (c) { return c.flag.toUpperCase() + ': ' + c.name + ' ' + c.phone + '\n  "' + clientMessage_(c, c.flag) + '"'; }),
+    overdue.slice(0, MAX_ROWS).map(function (c) { return 'OVERDUE: ' + tline(c, 'due ' + fmt(c.next) + ', ' + plural(-daysFrom(c.next), 'day') + ' overdue'); }),
+    upcoming.slice(0, room).map(function (c) { return 'DUE SOON: ' + tline(c, 'due ' + fmtDay(c.next)); }),
     fresh.map(function (r) { return 'NEW LEAD: ' + r[li('Name')] + ' ' + r[li('Phone')] + ' ' + r[li('Email')]; }),
-    due.map(function (r) { return 'LEAD FOLLOW-UP: ' + r[li('Name')] + ' ' + r[li('Phone')] + ' ' + r[li('Email')]; })
+    due.map(function (r) { return 'LEAD FOLLOW-UP: ' + r[li('Name')] + ' ' + r[li('Phone')] + ' ' + r[li('Email')]; }),
+    checkin.slice(0, MAX_CHECKIN).map(function (c) { return 'CHECK-IN: ' + tline(c, 'last visit ' + fmt(c.last)); }),
+    counts['Needs cadence'] ? [counts['Needs cadence'] + ' clients still need a cadence.'] : []
   ).join('\n') + '\n\n' + url;
   MailApp.sendEmail({
     to: CONFIG.ALERT_EMAILS || Session.getEffectiveUser().getEmail(),
-    subject: 'Today: ' + clients.length + ' client' + (clients.length === 1 ? '' : 's') + ' to reach, ' +
-      fresh.length + ' new lead' + (fresh.length === 1 ? '' : 's') + (due.length ? ', ' + due.length + ' follow-up' + (due.length === 1 ? '' : 's') : ''),
+    subject: 'Today: ' + head.join(', '),
     body: text, htmlBody: html, name: CONFIG.BUSINESS_NAME + ' CRM'
   });
 }
