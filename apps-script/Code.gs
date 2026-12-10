@@ -32,6 +32,12 @@ var CONFIG = {
   // Several inboxes: 'a@x.com,b@y.com'
   ALERT_EMAILS: 'support@olympiadetailing.com',
   OPEN_TAB: 'Open Leads',
+  CLIENTS_TAB: 'Clients',
+  DUE_TAB: 'Due This Week',
+  IMPORT_TAB: 'Import',
+  SPREADSHEET_NAME: 'Olympia Detailing - CRM System',
+  // This script's own web app URL (Deploy > Manage deployments). Used for "Mark reached out" links.
+  WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbygzgZNsZY66COJx5iCo3R4QCd3darsQQnLpM4Rj4WTm49ipHCBLj3zZt3x1Zwn7k0/exec',
   DIGEST_HOUR: 8   // daily "leads needing attention" email, local time
 };
 
@@ -53,7 +59,17 @@ var SOURCES = {
 
 /* ───────────────────────── WEB APP ENTRY POINTS ───────────────────────── */
 
-function doGet() {
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.a === 'reached' && p.id && p.t && p.t === crmToken_()) {
+    var ok = markReachedOut_(p.id);
+    return HtmlService.createHtmlOutput(
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<div style="font-family:Helvetica,Arial,sans-serif;padding:40px 24px;text-align:center;color:#1A0A0A;">' +
+      '<div style="font-size:22px;font-weight:bold;margin-bottom:8px;">' + (ok ? 'Marked as reached out' : 'Client not found') + '</div>' +
+      '<div style="color:#5C5050;font-size:15px;">' + (ok ? 'They will drop off the list for 7 days.' : 'Check the Clients tab.') + '</div></div>')
+      .setTitle('Olympia CRM');
+  }
   return json_({ ok: true, service: 'Olympia Detailing lead capture' });
 }
 
@@ -387,6 +403,7 @@ function setup() {
 
   getPhotoFolder_();
   setupTracker();
+  setupClients_();
   console.log('Setup complete. Alerts go to: ' + (CONFIG.ALERT_EMAILS || Session.getEffectiveUser().getEmail()));
 }
 
@@ -486,11 +503,21 @@ function setupTracker() {
   console.log('Tracker ready.');
 }
 
+/** Run once to build the client retention side. Safe to run again. */
+function setupCRM() {
+  setupTracker();
+  setupClients_();
+  SpreadsheetApp.getActiveSpreadsheet().rename(CONFIG.SPREADSHEET_NAME);
+  console.log('CRM ready.');
+}
+
 /** Simple trigger: stamps "Contacted On" the first time a lead's Status moves off New. */
 function onEdit(e) {
   try {
     var sheet = e.range.getSheet();
-    if (sheet.getName() !== CONFIG.LEADS_TAB || e.range.getRow() < 2) return;
+    if (e.range.getRow() < 2) return;
+    if (sheet.getName() === CONFIG.CLIENTS_TAB) return onClientEdit_(e);
+    if (sheet.getName() !== CONFIG.LEADS_TAB) return;
     var statusCol = LEAD_HEADERS.indexOf('Status') + 1;
     var contactedCol = LEAD_HEADERS.indexOf('Contacted On') + 1;
     if (e.range.getColumn() > statusCol || e.range.getLastColumn() < statusCol) return;
@@ -498,67 +525,119 @@ function onEdit(e) {
       var status = sheet.getRange(r, statusCol).getValue();
       var stamp = sheet.getRange(r, contactedCol);
       if (status && status !== 'New' && status !== 'Lost' && !stamp.getValue()) stamp.setValue(new Date());
+      if (status === 'Booked') leadToClient_(sheet, r);
     }
   } catch (err) {
     console.error('onEdit', err);
   }
 }
 
-/** Daily email listing leads that need attention. Sends nothing when all clear. */
+/**
+ * Daily 8 AM email: leads still New, lead follow-ups due, and clients due / overdue / to reactivate.
+ * Each client has one-tap Text (pre-written message), Call, Email and "Mark reached out" links.
+ * Sends nothing when all clear.
+ */
 function dailyDigest() {
-  var sheet = getLeadsSheet_();
-  var last = sheet.getLastRow();
-  if (last < 2) return;
-  var data = sheet.getRange(2, 1, last - 1, LEAD_HEADERS.length).getValues();
-  var i = function (h) { return LEAD_HEADERS.indexOf(h); };
-  var today = new Date(); today.setHours(23, 59, 59, 999);
-  var fresh = [], due = [];
-  data.forEach(function (r) {
-    if (!r[i('Received')]) return;
-    var status = r[i('Status')], fu = r[i('Follow-up Date')];
-    if (status === 'Booked' || status === 'Lost') return;
-    if (status === 'New') fresh.push(r);
-    else if (fu instanceof Date && fu <= today) due.push(r);
-  });
-  if (!fresh.length && !due.length) return;
-
-  var url = SpreadsheetApp.getActiveSpreadsheet().getUrl();
-  var line = function (r, why) {
-    var tel = String(r[i('Phone')]).replace(/\D/g, '');
-    return '<tr><td style="padding:10px 0;border-bottom:1px solid #D6D0CE;font-family:Helvetica,Arial,sans-serif;font-size:14px;color:#1A0A0A;line-height:1.5;">' +
-      '<b>' + esc_(r[i('Name')] || '(no name)') + '</b> &middot; ' + esc_(r[i('Source')]) + '<br>' +
-      '<a href="tel:+1' + tel.slice(-10) + '" style="color:#7D1E2A;">' + esc_(r[i('Phone')]) + '</a> &middot; ' +
-      '<a href="mailto:' + esc_(r[i('Email')]) + '" style="color:#7D1E2A;">' + esc_(r[i('Email')]) + '</a><br>' +
-      '<span style="color:#5C5050;">' + why + '</span></td></tr>';
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var url = ss.getUrl();
+  var F = 'font-family:Helvetica,Arial,sans-serif;';
+  var fmt = function (d) { return d instanceof Date ? Utilities.formatDate(d, CONFIG.TIMEZONE, 'MMM d') : ''; };
+  var section = function (title, count) {
+    return '<tr><td style="padding:18px 0 4px;' + F + 'font-size:12px;letter-spacing:1px;color:#7D1E2A;font-weight:bold;">' + title + ' (' + count + ')</td></tr>';
   };
-  var fmt = function (d) { return Utilities.formatDate(d, CONFIG.TIMEZONE, 'MMM d'); };
+  var btn = function (href, label) {
+    return '<a href="' + href + '" style="display:inline-block;border:1px solid #C8C0BC;color:#1A0A0A;padding:6px 12px;margin:6px 6px 0 0;text-decoration:none;font-size:13px;font-weight:bold;">' + label + '</a>';
+  };
+  var tel10 = function (p) { return String(p || '').replace(/\D/g, '').slice(-10); };
+
+  // Leads
+  var fresh = [], due = [];
+  var leads = getLeadsSheet_(), ll = leads.getLastRow();
+  var li = function (h) { return LEAD_HEADERS.indexOf(h); };
+  var endToday = new Date(); endToday.setHours(23, 59, 59, 999);
+  if (ll >= 2) leads.getRange(2, 1, ll - 1, LEAD_HEADERS.length).getValues().forEach(function (r) {
+    if (!r[li('Received')]) return;
+    var st = r[li('Status')], fu = r[li('Follow-up Date')];
+    if (st === 'Booked' || st === 'Lost') return;
+    if (st === 'New') fresh.push(r);
+    else if (fu instanceof Date && fu <= endToday) due.push(r);
+  });
+  var leadLine = function (r, why) {
+    var t = tel10(r[li('Phone')]);
+    return '<tr><td style="padding:10px 0;border-bottom:1px solid #D6D0CE;' + F + 'font-size:14px;color:#1A0A0A;line-height:1.5;">' +
+      '<b>' + esc_(r[li('Name')] || '(no name)') + '</b> &middot; ' + esc_(r[li('Source')]) + '<br>' +
+      '<span style="color:#5C5050;">' + why + '</span><br>' +
+      (t ? btn('tel:+1' + t, 'Call') + btn('sms:+1' + t, 'Text') : '') +
+      (r[li('Email')] ? btn('mailto:' + esc_(r[li('Email')]), 'Email') : '') + '</td></tr>';
+  };
+
+  // Clients
+  var cs = getClientsSheet_(), cl = cs.getLastRow(), clients = [];
+  var ci = function (h) { return CLIENT_HEADERS.indexOf(h); };
+  if (cl >= 2) cs.getRange(2, 1, cl - 1, CLIENT_HEADERS.length).getValues().forEach(function (r) {
+    var flag = r[ci('Flag')];
+    var rank = FLAG_ORDER.indexOf(flag);
+    if (!r[ci('Name')] || rank < 0 || flag === 'Needs info') return;
+    clients.push({ rank: rank, flag: flag, name: r[ci('Name')], phone: r[ci('Phone')], email: r[ci('Email')],
+      vehicle: r[ci('Vehicle')], cadence: r[ci('Cadence')], last: r[ci('Last Service')], pkg: r[ci('Last Package')],
+      next: r[ci('Next Due')], id: r[ci('Client ID')] });
+  });
+  clients.sort(function (a, b) { return a.rank - b.rank || (a.next || a.last || 0) - (b.next || b.last || 0); });
+  var needsInfo = 0;
+  if (cl >= 2) cs.getRange(2, ci('Flag') + 1, cl - 1, 1).getValues().forEach(function (r) { if (r[0] === 'Needs info') needsInfo++; });
+
+  var total = fresh.length + due.length + clients.length;
+  if (!total) return;
+
+  var webApp = CONFIG.WEB_APP_URL;
+  var token = crmToken_();
+  var clientLine = function (c) {
+    var t = tel10(c.phone), msg = clientMessage_(c, c.flag);
+    var why = c.flag === 'Overdue' ? 'Overdue since ' + fmt(c.next)
+      : c.flag === 'Due this week' ? 'Due ' + fmt(c.next)
+      : c.flag === 'Seasonal' ? 'Seasonal detail · last service ' + fmt(c.last)
+      : 'No visit since ' + fmt(c.last);
+    return '<tr><td style="padding:10px 0;border-bottom:1px solid #D6D0CE;' + F + 'font-size:14px;color:#1A0A0A;line-height:1.5;">' +
+      '<b>' + esc_(c.name) + '</b>' + (c.vehicle ? ' &middot; ' + esc_(c.vehicle) : '') + '<br>' +
+      '<span style="color:#5C5050;">' + why + (c.pkg ? ' &middot; last: ' + esc_(c.pkg) : '') + (c.cadence ? ' &middot; ' + esc_(c.cadence) : '') + '</span><br>' +
+      '<span style="color:#5C5050;font-style:italic;">"' + esc_(msg) + '"</span><br>' +
+      (t ? btn('sms:+1' + t + '?&body=' + encodeURIComponent(msg), 'Text') + btn('tel:+1' + t, 'Call') : '') +
+      (c.email ? btn('mailto:' + esc_(c.email) + '?subject=' + encodeURIComponent('Olympia Detailing') + '&body=' +
+        encodeURIComponent(msg + '\n\nBook online: ' + CONFIG.BOOKING_URL + '\n' + CONFIG.PHONE_DISPLAY), 'Email') : '') +
+      (webApp && c.id ? btn(webApp + '?a=reached&id=' + encodeURIComponent(c.id) + '&t=' + token, 'Mark reached out') : '') +
+      '</td></tr>';
+  };
+
   var rows = '';
-  if (fresh.length) {
-    rows += '<tr><td style="padding:16px 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:1px;color:#7D1E2A;font-weight:bold;">NOT CONTACTED YET (' + fresh.length + ')</td></tr>';
-    rows += fresh.map(function (r) {
-      var days = Math.floor((new Date() - r[i('Received')]) / 864e5);
-      return line(r, 'In since ' + fmt(r[i('Received')]) + (days >= 1 ? ' (' + days + ' day' + (days > 1 ? 's' : '') + ')' : ' (today)'));
-    }).join('');
-  }
-  if (due.length) {
-    rows += '<tr><td style="padding:16px 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:1px;color:#7D1E2A;font-weight:bold;">FOLLOW-UP DUE (' + due.length + ')</td></tr>';
-    rows += due.map(function (r) { return line(r, r[i('Status')] + ' &middot; follow-up ' + fmt(r[i('Follow-up Date')]) + (r[i('Notes')] ? ' &middot; ' + esc_(truncate_(r[i('Notes')], 120)) : '')); }).join('');
-  }
+  if (clients.length) rows += section('CLIENTS TO REACH', clients.length) + clients.map(clientLine).join('');
+  if (fresh.length) rows += section('NEW LEADS NOT CONTACTED', fresh.length) + fresh.map(function (r) {
+    var days = Math.floor((new Date() - r[li('Received')]) / 864e5);
+    return leadLine(r, 'In since ' + fmt(r[li('Received')]) + (days >= 1 ? ' (' + days + ' day' + (days > 1 ? 's' : '') + ')' : ' (today)'));
+  }).join('');
+  if (due.length) rows += section('LEAD FOLLOW-UPS DUE', due.length) + due.map(function (r) {
+    return leadLine(r, r[li('Status')] + ' &middot; follow-up ' + fmt(r[li('Follow-up Date')]) + (r[li('Notes')] ? ' &middot; ' + esc_(truncate_(r[li('Notes')], 120)) : ''));
+  }).join('');
+  if (needsInfo) rows += '<tr><td style="padding:14px 0 0;' + F + 'font-size:13px;color:#5C5050;">' + needsInfo +
+    ' client' + (needsInfo > 1 ? 's are' : ' is') + ' missing a Cadence or Last Service date, so they can\'t be scheduled yet.</td></tr>';
+
   var html = '<table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">' +
-    '<tr><td style="font-family:Helvetica,Arial,sans-serif;font-size:18px;font-weight:bold;color:#1A0A0A;padding-bottom:4px;">' +
-    (fresh.length + due.length) + ' lead' + (fresh.length + due.length > 1 ? 's' : '') + ' need attention</td></tr>' + rows +
-    '<tr><td style="padding-top:18px;"><a href="' + url + '" style="display:inline-block;background:#7D1E2A;color:#F5F2F0;padding:12px 22px;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-weight:bold;font-size:14px;">Open Leads Sheet</a></td></tr></table>';
+    '<tr><td style="' + F + 'font-size:18px;font-weight:bold;color:#1A0A0A;padding-bottom:4px;">Today: ' +
+    clients.length + ' client' + (clients.length === 1 ? '' : 's') + ', ' + (fresh.length + due.length) + ' lead' + (fresh.length + due.length === 1 ? '' : 's') + '</td></tr>' +
+    rows +
+    '<tr><td style="padding-top:18px;"><a href="' + url + '" style="display:inline-block;background:#7D1E2A;color:#F5F2F0;padding:12px 22px;text-decoration:none;' + F + 'font-weight:bold;font-size:14px;">Open CRM</a></td></tr></table>';
   var text = [].concat(
-    fresh.map(function (r) { return 'NEW: ' + r[i('Name')] + ' ' + r[i('Phone')] + ' ' + r[i('Email')]; }),
-    due.map(function (r) { return 'FOLLOW-UP: ' + r[i('Name')] + ' ' + r[i('Phone')] + ' ' + r[i('Email')]; })
+    clients.map(function (c) { return c.flag.toUpperCase() + ': ' + c.name + ' ' + c.phone + '\n  "' + clientMessage_(c, c.flag) + '"'; }),
+    fresh.map(function (r) { return 'NEW LEAD: ' + r[li('Name')] + ' ' + r[li('Phone')] + ' ' + r[li('Email')]; }),
+    due.map(function (r) { return 'LEAD FOLLOW-UP: ' + r[li('Name')] + ' ' + r[li('Phone')] + ' ' + r[li('Email')]; })
   ).join('\n') + '\n\n' + url;
   MailApp.sendEmail({
     to: CONFIG.ALERT_EMAILS || Session.getEffectiveUser().getEmail(),
-    subject: (fresh.length + due.length) + ' lead' + (fresh.length + due.length > 1 ? 's' : '') + ' need attention: ' +
-      fresh.length + ' new, ' + due.length + ' follow-up',
-    body: text, htmlBody: html, name: CONFIG.BUSINESS_NAME + ' Leads'
+    subject: 'Today: ' + clients.length + ' client' + (clients.length === 1 ? '' : 's') + ' to reach, ' +
+      fresh.length + ' new lead' + (fresh.length === 1 ? '' : 's') + (due.length ? ', ' + due.length + ' follow-up' + (due.length === 1 ? '' : 's') : ''),
+    body: text, htmlBody: html, name: CONFIG.BUSINESS_NAME + ' CRM'
   });
 }
+
 
 function installDigestTrigger_() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
@@ -588,6 +667,334 @@ function colLetter_(n) {
 }
 
 function quoteTab_(name) { return "'" + name.replace(/'/g, "''") + "'"; }
+
+/* ───────────────────────── CLIENT RETENTION ─────────────────────────
+ * Clients tab: one row per client. Fill Cadence and Last Service; Next Due and Flag calculate themselves.
+ *   Flag = Overdue / Due this week / Seasonal (spring + fall salt season) / Reactivate (90+ days, no schedule)
+ *          / Needs info (missing cadence or last service) / Reached out (contacted in the last 7 days).
+ * After a job: update Last Service and Last Package. That resets the clock.
+ * After you text a client: set Last Reached Out to today (or tap "Mark reached out" in the 8 AM email).
+ * Due This Week tab: live list of everyone flagged, most urgent first.
+ * Leads marked Booked are added to Clients automatically.
+ */
+
+var CLIENT_HEADERS = [
+  'Name', 'Phone', 'Email', 'Vehicle', 'Town', 'Cadence', 'Last Service', 'Last Package',
+  'Next Due', 'Flag', 'Status', 'Last Reached Out', 'Notes', 'Client Since', 'Lead ID', 'Client ID'
+];
+var CADENCE_DAYS = [['Weekly', 7], ['Bi-weekly', 14], ['Monthly', 30], ['Every 6 weeks', 42],
+  ['Quarterly', 91], ['Seasonal', 182], ['Yearly', 365], ['One-time', '']];
+var CLIENT_STATUS = ['Active', 'Paused', 'Lost'];
+var FLAG_ORDER = ['Overdue', 'Due this week', 'Seasonal', 'Reactivate', 'Needs info'];
+var PACKAGES = ['Maintenance Wash', 'Express Detail', 'Performance Detail', 'Signature Detail', 'Elite Detail',
+  'Performance Ceramic', 'Signature Ceramic', 'Elite Ceramic', 'Other'];
+
+function setupClients_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = getClientsSheet_();
+  var n = CLIENT_HEADERS.length, max = sh.getMaxRows();
+  if (sh.getMaxColumns() < n) sh.insertColumnsAfter(sh.getMaxColumns(), n - sh.getMaxColumns());
+  var col = function (h) { return CLIENT_HEADERS.indexOf(h) + 1; };
+  var L = function (h) { return colLetter_(col(h)); };
+  var rng = function (h) { return L(h) + '2:' + L(h); };
+
+  sh.getRange(1, 1, 1, n).setValues([CLIENT_HEADERS])
+    .setFontWeight('bold').setBackground('#1A0A0A').setFontColor('#F5F2F0');
+  sh.setFrozenRows(1);
+  sh.setFrozenColumns(1);
+
+  // Next Due and Flag are live formulas in the header row. Don't type in those two columns.
+  var cad = '{' + CADENCE_DAYS.filter(function (c) { return c[1] !== ''; })
+    .map(function (c) { return '"' + c[0] + '",' + c[1]; }).join(';') + '}';
+  var G = rng('Last Service'), F = rng('Cadence'), I = rng('Next Due'), K = rng('Status'), Lr = rng('Last Reached Out'), A = rng('Name');
+  sh.getRange(1, col('Next Due')).setFormula(
+    '=ARRAYFORMULA({"Next Due";IF(ISNUMBER(' + G + ')*ISNUMBER(IFERROR(VLOOKUP(' + F + ',' + cad + ',2,FALSE))),' +
+    G + '+IFERROR(VLOOKUP(' + F + ',' + cad + ',2,FALSE),0),)})');
+  sh.getRange(1, col('Flag')).setFormula(
+    '=ARRAYFORMULA({"Flag";IF(' + A + '="",,IF((' + K + '="Paused")+(' + K + '="Lost"),"",' +
+    'IF(ISNUMBER(' + Lr + ')*IFERROR(TODAY()-' + Lr + '<7,FALSE),"Reached out",' +
+    'IF((' + F + '="")+(ISNUMBER(' + G + ')=FALSE),"Needs info",' +
+    'IF(ISNUMBER(' + I + ')*IFERROR(' + I + '<TODAY(),FALSE),"Overdue",' +
+    'IF(ISNUMBER(' + I + ')*IFERROR(' + I + '<=TODAY()+7,FALSE),"Due this week",' +
+    'IF((ISNUMBER(' + I + ')=FALSE)*IFERROR(TODAY()-' + G + '>=90,FALSE),"Reactivate",' +
+    'IF(ISNUMBER(MATCH(MONTH(TODAY()),{3,4,10,11},0))*IFERROR(TODAY()-' + G + '>=120,FALSE),"Seasonal",""))))))))})');
+
+  var dv = function (h, list) {
+    sh.getRange(2, col(h), max - 1, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(list, true).setAllowInvalid(h === 'Last Package').build());
+  };
+  dv('Cadence', CADENCE_DAYS.map(function (c) { return c[0]; }));
+  dv('Status', CLIENT_STATUS);
+  dv('Last Package', PACKAGES);
+  ['Last Service', 'Last Reached Out', 'Client Since'].forEach(function (h) {
+    sh.getRange(2, col(h), max - 1, 1).setNumberFormat('mmm d, yyyy')
+      .setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false).build());
+  });
+  sh.getRange(2, col('Next Due'), max - 1, 1).setNumberFormat('mmm d, yyyy');
+  sh.getRange(1, col('Next Due')).setNote('Calculated from Last Service + Cadence. Don\'t type in this column.');
+  sh.getRange(1, col('Flag')).setNote('Calculated. Don\'t type in this column.');
+  sh.getRange(1, col('Last Reached Out')).setNote('Set to today after you text or call. Hides the client from the list for 7 days.');
+  var widths = { 'Name': 150, 'Phone': 120, 'Email': 200, 'Vehicle': 160, 'Town': 120, 'Cadence': 110, 'Last Service': 110,
+    'Last Package': 150, 'Next Due': 110, 'Flag': 110, 'Status': 80, 'Last Reached Out': 120, 'Notes': 240 };
+  CLIENT_HEADERS.forEach(function (h, i) { if (widths[h]) sh.setColumnWidth(i + 1, widths[h]); });
+
+  var all = sh.getRange(2, 1, max - 1, n), J = '$' + L('Flag') + '2', KS = '$' + L('Status') + '2';
+  var r = function (f, bg, font) {
+    var b = SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(f).setBackground(bg).setRanges([all]);
+    if (font) b.setFontColor(font);
+    return b.build();
+  };
+  sh.setConditionalFormatRules([
+    r('=' + J + '="Overdue"', '#F4C7C3'),
+    r('=' + J + '="Due this week"', '#FFF6D5'),
+    r('=OR(' + J + '="Seasonal",' + J + '="Reactivate")', '#FCE8B2'),
+    r('=' + J + '="Needs info"', '#E8EAF6'),
+    r('=OR(' + KS + '="Paused",' + KS + '="Lost")', '#EEEEEE', '#888080')
+  ]);
+
+  // Due This Week: everyone flagged, most urgent first. Column A is the sort key and stays hidden.
+  var due = ss.getSheetByName(CONFIG.DUE_TAB) || ss.insertSheet(CONFIG.DUE_TAB, 1);
+  due.clear(); due.clearConditionalFormatRules();
+  var show = ['Flag', 'Name', 'Phone', 'Vehicle', 'Cadence', 'Next Due', 'Last Service', 'Last Package', 'Town', 'Notes'];
+  var C = "'" + CONFIG.CLIENTS_TAB + "'!";
+  var order = '{' + FLAG_ORDER.map(function (f) { return '"' + f + '"'; }).join(',') + '}';
+  var flagR = C + rng('Flag');
+  due.getRange(1, 1, 1, show.length + 1).setValues([['#'].concat(show)])
+    .setFontWeight('bold').setBackground('#7D1E2A').setFontColor('#F5F2F0');
+  due.getRange('A2').setFormula('=ARRAYFORMULA(IFERROR(SORT(FILTER({MATCH(' + flagR + ',' + order + ',0),' +
+    show.map(function (h) { return C + rng(h); }).join(',') + '},ISNUMBER(MATCH(' + flagR + ',' + order + ',0))),1,TRUE,7,TRUE),))');
+  due.hideColumns(1);
+  due.setFrozenRows(1); due.setFrozenColumns(3);
+  due.getRange('G2:H').setNumberFormat('mmm d, yyyy');
+  [110, 150, 120, 160, 110, 110, 110, 150, 120, 240].forEach(function (w, i) { due.setColumnWidth(i + 2, w); });
+  var dAll = due.getRange('B2:K');
+  due.setConditionalFormatRules([
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$B2="Overdue"').setBackground('#F4C7C3').setRanges([dAll]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$B2="Due this week"').setBackground('#FFF6D5').setRanges([dAll]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=OR($B2="Seasonal",$B2="Reactivate")').setBackground('#FCE8B2').setRanges([dAll]).build()
+  ]);
+  due.getRange('B1').setNote('Updates by itself. To update a client, edit the Clients tab.');
+  due.protect().setDescription('Auto-filled from Clients').setWarningOnly(true);
+
+  // Import tab for a Urable (or any) customer CSV.
+  var imp = ss.getSheetByName(CONFIG.IMPORT_TAB) || ss.insertSheet(CONFIG.IMPORT_TAB);
+  if (imp.getLastRow() === 0) {
+    imp.getRange('A1').setValue('Paste your customer export here (File > Import > Upload > "Replace current sheet"), then CRM menu > Import clients.')
+      .setFontStyle('italic').setFontColor('#888080');
+  }
+
+  // Tab order: Due This Week, Leads, Open Leads, Clients, Import.
+  [[CONFIG.DUE_TAB, 1], [CONFIG.LEADS_TAB, 2], [CONFIG.OPEN_TAB, 3], [CONFIG.CLIENTS_TAB, 4], [CONFIG.IMPORT_TAB, 5]].forEach(function (t) {
+    var tab = ss.getSheetByName(t[0]);
+    if (tab) { ss.setActiveSheet(tab); ss.moveActiveSheet(t[1]); }
+  });
+  ss.setActiveSheet(due);
+}
+
+function getClientsSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  return ss.getSheetByName(CONFIG.CLIENTS_TAB) || ss.insertSheet(CONFIG.CLIENTS_TAB);
+}
+
+/** New client rows get an ID, Status Active and Client Since today. */
+function onClientEdit_(e) {
+  var sh = e.range.getSheet();
+  var c = function (h) { return CLIENT_HEADERS.indexOf(h) + 1; };
+  for (var r = e.range.getRow(); r <= e.range.getLastRow(); r++) {
+    var row = sh.getRange(r, 1, 1, CLIENT_HEADERS.length).getValues()[0];
+    if (!row[0]) continue;
+    if (!row[c('Client ID') - 1]) sh.getRange(r, c('Client ID')).setValue(newClientId_());
+    if (!row[c('Status') - 1]) sh.getRange(r, c('Status')).setValue('Active');
+    if (!row[c('Client Since') - 1]) sh.getRange(r, c('Client Since')).setValue(new Date());
+  }
+}
+
+function newClientId_() {
+  return 'C' + Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyMMdd') + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+}
+
+/** A lead marked Booked becomes a client (skipped if the email or phone is already on Clients). */
+function leadToClient_(leads, r) {
+  var v = leads.getRange(r, 1, 1, LEAD_HEADERS.length).getValues()[0];
+  var g = function (h) { return v[LEAD_HEADERS.indexOf(h)]; };
+  var email = String(g('Email') || '').toLowerCase(), digits = String(g('Phone') || '').replace(/\D/g, '').slice(-10);
+  if (findClientRow_(email, digits)) return;
+  var sh = getClientsSheet_();
+  var row = CLIENT_HEADERS.map(function (h) {
+    switch (h) {
+      case 'Name': return g('Name') || email;
+      case 'Phone': return g('Phone');
+      case 'Email': return email;
+      case 'Vehicle': return g('Vehicle');
+      case 'Status': return 'Active';
+      case 'Notes': return 'From website lead. Set Cadence and Last Service after the job.';
+      case 'Client Since': return new Date();
+      case 'Lead ID': return g('Lead ID');
+      case 'Client ID': return newClientId_();
+      default: return '';
+    }
+  });
+  writeClientRow_(sh, row);
+}
+
+/** Writes values into the first empty row without touching the two formula columns. */
+function writeClientRow_(sh, row) {
+  var r = sh.getLastRow() + 1;
+  if (r > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 50);
+  var iDue = CLIENT_HEADERS.indexOf('Next Due');
+  sh.getRange(r, 1, 1, iDue).setValues([row.slice(0, iDue).map(safeCell_)]);
+  sh.getRange(r, iDue + 3, 1, row.length - iDue - 2).setValues([row.slice(iDue + 2).map(safeCell_)]);
+  return r;
+}
+
+function findClientRow_(email, digits) {
+  var sh = getClientsSheet_();
+  var last = sh.getLastRow();
+  if (last < 2) return 0;
+  var v = sh.getRange(2, 1, last - 1, 3).getValues();
+  for (var i = 0; i < v.length; i++) {
+    var e = String(v[i][2] || '').toLowerCase(), p = String(v[i][1] || '').replace(/\D/g, '').slice(-10);
+    if ((email && e === email) || (digits.length === 10 && p === digits)) return i + 2;
+  }
+  return 0;
+}
+
+function markReachedOut_(clientId) {
+  var sh = getClientsSheet_();
+  var col = CLIENT_HEADERS.indexOf('Client ID') + 1;
+  var hit = sh.getRange(2, col, Math.max(sh.getLastRow() - 1, 1), 1).createTextFinder(clientId).matchEntireCell(true).findNext();
+  if (!hit) return false;
+  sh.getRange(hit.getRow(), CLIENT_HEADERS.indexOf('Last Reached Out') + 1).setValue(new Date());
+  return true;
+}
+
+function crmToken_() {
+  var props = PropertiesService.getScriptProperties();
+  var t = props.getProperty('CRM_TOKEN');
+  if (!t) { t = Utilities.getUuid().replace(/-/g, ''); props.setProperty('CRM_TOKEN', t); }
+  return t;
+}
+
+/** Desktop menu. (Custom menus don't show in the Sheets phone app; everything else works there.) */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('CRM')
+    .addItem('Import clients from the Import tab', 'importClients')
+    .addItem('Send the 8 AM email now', 'dailyDigest')
+    .addToUi();
+}
+
+/**
+ * Reads the Import tab (first row = headers from any export, e.g. Urable customers CSV),
+ * matches columns by name, and adds anyone not already on Clients (matched by email or phone).
+ */
+function importClients() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var imp = ss.getSheetByName(CONFIG.IMPORT_TAB);
+  if (!imp || imp.getLastRow() < 2) return say_('The Import tab is empty. Paste or import your CSV there first.');
+  var data = imp.getDataRange().getDisplayValues();
+  var head = data[0].map(function (h) { return String(h).toLowerCase().trim(); });
+  var find = function (words, not) {
+    for (var i = 0; i < head.length; i++) {
+      var h = head[i];
+      if (not && not.some(function (x) { return h.indexOf(x) > -1; })) continue;
+      if (words.some(function (w) { return h === w; })) return i;
+    }
+    for (i = 0; i < head.length; i++) {
+      h = head[i];
+      if (not && not.some(function (x) { return h.indexOf(x) > -1; })) continue;
+      if (words.some(function (w) { return h.indexOf(w) > -1; })) return i;
+    }
+    return -1;
+  };
+  var ix = {
+    first: find(['first name', 'firstname', 'first']),
+    last: find(['last name', 'lastname', 'last'], ['last service', 'last appointment', 'last visit', 'last job', 'last booking']),
+    name: find(['name', 'customer', 'full name', 'client'], ['first', 'last', 'company', 'vehicle', 'service', 'package']),
+    phone: find(['phone', 'mobile', 'cell']),
+    email: find(['email', 'e-mail']),
+    vehicle: find(['vehicle', 'car', 'make', 'model']),
+    town: find(['city', 'town']),
+    address: find(['address', 'street']),
+    lastService: find(['last service', 'last appointment', 'last visit', 'last job', 'last booking', 'last completed']),
+    lastPackage: find(['last package', 'last service type', 'service', 'package'], ['date', 'last service', 'last appointment']),
+    notes: find(['notes', 'note'])
+  };
+  var sh = getClientsSheet_();
+  var added = 0, skipped = 0;
+  for (var r = 1; r < data.length; r++) {
+    var d = data[r];
+    var get = function (k) { return ix[k] > -1 ? String(d[ix[k]] || '').trim() : ''; };
+    var name = get('name') || [get('first'), get('last')].join(' ').trim();
+    var email = get('email').toLowerCase(), digits = get('phone').replace(/\D/g, '').slice(-10);
+    if (!name && !email && !digits) continue;
+    if (findClientRow_(email, digits)) { skipped++; continue; }
+    var ls = get('lastService') ? new Date(get('lastService')) : '';
+    if (ls && isNaN(ls)) ls = '';
+    var town = get('town') || (get('address').split(',')[1] || '').trim();
+    var row = CLIENT_HEADERS.map(function (h) {
+      switch (h) {
+        case 'Name': return name;
+        case 'Phone': return digits.length === 10 ? formatPhone_(digits) : get('phone');
+        case 'Email': return email;
+        case 'Vehicle': return get('vehicle');
+        case 'Town': return town;
+        case 'Last Service': return ls;
+        case 'Last Package': return get('lastPackage');
+        case 'Status': return 'Active';
+        case 'Notes': return get('notes') ? 'Imported. ' + get('notes') : 'Imported.';
+        case 'Client Since': return new Date();
+        case 'Client ID': return newClientId_();
+        default: return '';
+      }
+    });
+    writeClientRow_(sh, row);
+    added++;
+  }
+  say_('Imported ' + added + ' client' + (added === 1 ? '' : 's') + (skipped ? ', skipped ' + skipped + ' already on the list' : '') +
+    '. Next: set each client\'s Cadence' + (ix.lastService < 0 ? ' and Last Service date' : '') + ' on the Clients tab.');
+}
+
+function say_(msg) {
+  console.log(msg);
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) { /* run from the editor */ }
+}
+
+/** Short, ready-to-send text for each flag. Team voice, assumptive close. */
+function clientMessage_(c, flag) {
+  var first = firstName_(c.name) || 'there';
+  var car = c.vehicle ? 'your ' + c.vehicle : 'your vehicle';
+  var days = nextSlots_();
+  var close = 'We have ' + days[0] + ' or ' + days[1] + ' open. Which works better?';
+  var month = Number(Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'M'));
+  var spring = month >= 2 && month <= 6;
+  switch (flag) {
+    case 'Overdue':
+    case 'Due this week':
+      return 'Hi ' + first + ', Olympia Detailing here. ' + cap_(car) + ' is due for its ' +
+        (c.cadence && c.cadence !== 'One-time' ? c.cadence.toLowerCase() + ' ' : '') + 'detail. ' + close;
+    case 'Seasonal':
+      return 'Hi ' + first + ', Olympia Detailing here. ' + (spring
+        ? 'Winter salt is still eating at ' + car + '. Time for the spring decon and protection detail. '
+        : 'Salt season is close. Let\'s get protection on ' + car + ' before the trucks roll. ') + close;
+    default:
+      return 'Hi ' + first + ', Olympia Detailing here. It\'s been a while since we had ' + car +
+        ' dialed in. Let\'s get it back to showroom standard. ' + close;
+  }
+}
+
+function nextSlots_() {
+  // Next Thursday and Saturday at least 2 days out.
+  var out = [], d = new Date();
+  d.setDate(d.getDate() + 2);
+  while (out.length < 2) {
+    var dow = Number(Utilities.formatDate(d, CONFIG.TIMEZONE, 'u')); // 1=Mon..7=Sun
+    if (dow === 4 || dow === 6) out.push(Utilities.formatDate(d, CONFIG.TIMEZONE, 'EEEE M/d') + (dow === 6 ? ' morning' : ''));
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+
+function cap_(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
 /* ───────────────────────── HELPERS ───────────────────────── */
 
