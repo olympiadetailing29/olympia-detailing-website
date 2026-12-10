@@ -35,6 +35,7 @@ var CONFIG = {
   CLIENTS_TAB: 'Clients',
   DUE_TAB: 'Due This Week',
   IMPORT_TAB: 'Import',
+  FEED_TAB: 'Urable Feed', // Zapier adds a row here for each new Urable customer / completed job
   SPREADSHEET_NAME: 'Olympia Detailing - CRM System',
   // This script's own web app URL (Deploy > Manage deployments). Used for "Mark reached out" links.
   WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbygzgZNsZY66COJx5iCo3R4QCd3darsQQnLpM4Rj4WTm49ipHCBLj3zZt3x1Zwn7k0/exec',
@@ -508,6 +509,7 @@ function setupTracker() {
 function setupCRM() {
   setupTracker();
   setupClients_();
+  setupFeed_();
   SpreadsheetApp.getActiveSpreadsheet().rename(CONFIG.SPREADSHEET_NAME);
   console.log('CRM ready.');
 }
@@ -935,6 +937,7 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('CRM')
     .addItem('Import clients from the Import tab', 'importClients')
     .addItem('Send the 8 AM email now', 'dailyDigest')
+    .addItem('Process the Urable feed now', 'processUrableFeed')
     .addToUi();
 }
 
@@ -1087,6 +1090,170 @@ function nextSlots_() {
 }
 
 function cap_(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+/* ───────────────────────── URABLE → CRM (via Zapier) ─────────────────────────
+ * Zapier's free plan has no webhooks, so each Zap does one thing: add a row to the "Urable Feed" tab.
+ *   Zap 1: Urable "New Customer"  → Google Sheets "Create Spreadsheet Row" (Event = New Customer)
+ *   Zap 2: Urable "Completed Job" → Google Sheets "Create Spreadsheet Row" (Event = Job Completed)
+ * Every 10 minutes processUrableFeed() applies new rows. It ALWAYS looks for the customer first:
+ *   1. Clients tab, by email, then by phone (digits only). Found → update that row, never a second one.
+ *   2. Leads tab, same match. Found → the lead is marked Booked and becomes a client (no duplicate).
+ *   3. Nobody found → new client row ("Needs cadence" until you pick one).
+ * A completed job also sets Last Service, Last Package and logs the job in Notes, which resets Next Due.
+ * Each feed row gets a Result ("Updated client row 12", "Converted lead row 7", "New client row 380").
+ */
+var FEED_HEADERS = ['Received', 'Event', 'Name', 'Email', 'Phone', 'Vehicle', 'Service', 'Total', 'Job Date', 'Urable ID', 'Result', 'Processed At'];
+
+function setupFeed_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(CONFIG.FEED_TAB) || ss.insertSheet(CONFIG.FEED_TAB);
+  sh.getRange(1, 1, 1, FEED_HEADERS.length).setValues([FEED_HEADERS])
+    .setFontWeight('bold').setBackground('#1A0A0A').setFontColor('#F5F2F0');
+  sh.setFrozenRows(1);
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'processUrableFeed') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('processUrableFeed').timeBased().everyMinutes(10).create();
+  return sh;
+}
+
+function processUrableFeed() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return;
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var feed = ss.getSheetByName(CONFIG.FEED_TAB);
+    if (!feed || feed.getLastRow() < 2) return;
+    var fi = function (h) { return FEED_HEADERS.indexOf(h); };
+    var rows = feed.getRange(2, 1, feed.getLastRow() - 1, FEED_HEADERS.length).getValues();
+    var todo = [];
+    rows.forEach(function (r, i) {
+      if (!r[fi('Processed At')] && (r[fi('Name')] || r[fi('Email')] || r[fi('Phone')])) todo.push(i);
+    });
+    if (!todo.length) return;
+
+    var cs = getClientsSheet_(), leads = getLeadsSheet_();
+    var ci = function (h) { return CLIENT_HEADERS.indexOf(h); };
+    var li = function (h) { return LEAD_HEADERS.indexOf(h); };
+    var cIdx = indexPeople_(cs, CLIENT_HEADERS.length, ci('Email'), ci('Phone'), ci('Name'));
+    var lIdx = indexPeople_(leads, LEAD_HEADERS.length, li('Email'), li('Phone'), li('Name'));
+
+    todo.forEach(function (i) {
+      var r = rows[i], out;
+      try {
+        out = applyFeedRow_(r, fi, cs, leads, ci, li, cIdx, lIdx);
+      } catch (err) {
+        out = 'Error: ' + err.message;
+        console.error('processUrableFeed row ' + (i + 2), err);
+      }
+      feed.getRange(i + 2, fi('Result') + 1, 1, 2).setValues([[out, new Date()]]);
+      if (!r[fi('Received')]) feed.getRange(i + 2, fi('Received') + 1).setValue(new Date());
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** email → row, phone10 → row, name → row for a tab (first match wins = oldest row). */
+function indexPeople_(sh, width, eCol, pCol, nCol) {
+  var idx = { email: {}, phone: {}, name: {} }, last = sh.getLastRow();
+  if (last < 2) return idx;
+  sh.getRange(2, 1, last - 1, width).getValues().forEach(function (v, k) {
+    addToIndex_(idx, k + 2, v[eCol], v[pCol], v[nCol]);
+  });
+  return idx;
+}
+
+function addToIndex_(idx, row, email, phone, name) {
+  var e = normEmail_(email), p = normPhone_(phone), n = String(name || '').trim().toLowerCase();
+  if (e && !idx.email[e]) idx.email[e] = row;
+  if (p && !idx.phone[p]) idx.phone[p] = row;
+  if (n && !idx.name[n]) idx.name[n] = row;
+}
+
+/** Email first, then phone. Name only when the Urable record has neither. */
+function matchPerson_(idx, email, phone, name) {
+  var e = normEmail_(email), p = normPhone_(phone);
+  if (e && idx.email[e]) return idx.email[e];
+  if (p && idx.phone[p]) return idx.phone[p];
+  if (!e && !p && name && idx.name[String(name).trim().toLowerCase()]) return idx.name[String(name).trim().toLowerCase()];
+  return 0;
+}
+
+function normEmail_(e) { return String(e || '').trim().toLowerCase(); }
+function normPhone_(p) { var d = String(p || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; }
+
+function applyFeedRow_(r, fi, cs, leads, ci, li, cIdx, lIdx) {
+  var event = String(r[fi('Event')] || '').toLowerCase();
+  var isJob = /job|complete|paid/.test(event);
+  var name = clean_(r[fi('Name')]), email = normEmail_(r[fi('Email')]), phone = String(r[fi('Phone')] || '').trim();
+  var vehicle = clean_(r[fi('Vehicle')]);
+  var result;
+
+  var row = matchPerson_(cIdx, email, phone, name);
+  if (row) {
+    // Existing client: fill blanks only, never overwrite what you typed.
+    var cur = cs.getRange(row, 1, 1, CLIENT_HEADERS.length).getValues()[0];
+    var fill = function (h, v) { if (v && !cur[ci(h)]) cs.getRange(row, ci(h) + 1).setValue(safeCell_(v)); };
+    fill('Name', name); fill('Email', email); fill('Phone', phone ? formatPhone_(phone) : ''); fill('Vehicle', vehicle);
+    result = 'Updated client row ' + row;
+  } else {
+    var lrow = matchPerson_(lIdx, email, phone, name);
+    var lv = lrow ? leads.getRange(lrow, 1, 1, LEAD_HEADERS.length).getValues()[0] : null;
+    var nc = CLIENT_HEADERS.map(function (h) {
+      switch (h) {
+        case 'Name': return name || (lv && lv[li('Name')]) || email;
+        case 'Phone': return phone ? formatPhone_(phone) : (lv ? lv[li('Phone')] : '');
+        case 'Email': return email || (lv ? normEmail_(lv[li('Email')]) : '');
+        case 'Vehicle': return vehicle || (lv ? lv[li('Vehicle')] : '');
+        case 'Status': return 'Active';
+        case 'Notes': return lrow ? 'From website lead, now a Urable customer.' : 'Added from Urable.';
+        case 'Client Since': return new Date();
+        case 'Lead ID': return lv ? lv[li('Lead ID')] : (r[fi('Urable ID')] ? 'U-' + r[fi('Urable ID')] : '');
+        case 'Client ID': return newClientId_();
+        default: return '';
+      }
+    });
+    row = writeClientRow_(cs, nc);
+    addToIndex_(cIdx, row, nc[ci('Email')], nc[ci('Phone')], nc[ci('Name')]);
+    if (lrow) {
+      // Mark the lead Booked directly (a script edit doesn't fire onEdit, so no second client gets made).
+      leads.getRange(lrow, li('Status') + 1).setValue('Booked');
+      if (!lv[li('Contacted On')]) leads.getRange(lrow, li('Contacted On') + 1).setValue(new Date());
+      result = 'Converted lead row ' + lrow + ' to client row ' + row;
+    } else {
+      result = 'New client row ' + row;
+    }
+  }
+
+  if (isJob) {
+    var d = r[fi('Job Date')];
+    if (!(d instanceof Date)) { d = d ? new Date(d) : new Date(); if (isNaN(d)) d = new Date(); }
+    var svc = clean_(r[fi('Service')]);
+    var pkg = matchPackage_(svc);
+    var total = r[fi('Total')] === '' ? '' : String(r[fi('Total')]).replace(/[^\d.]/g, '');
+    cs.getRange(row, ci('Last Service') + 1).setValue(d);
+    if (pkg || svc) cs.getRange(row, ci('Last Package') + 1).setValue(safeCell_(pkg || truncate_(svc, 60)));
+    var notesCell = cs.getRange(row, ci('Notes') + 1);
+    var line = Utilities.formatDate(d, CONFIG.TIMEZONE, 'M/d/yy') + ': ' + (svc || 'job') + (total ? ' $' + total : '') + '.';
+    notesCell.setValue(safeCell_(truncate_((line + ' ' + String(notesCell.getValue() || '')).trim(), 500)));
+    result += ' · job logged ' + Utilities.formatDate(d, CONFIG.TIMEZONE, 'MMM d');
+  }
+  return result;
+}
+
+/** "Signature Detail Package - SUV" → "Signature Detail". Ceramic names checked first. */
+function matchPackage_(svc) {
+  var s = String(svc || '').toLowerCase();
+  if (!s) return '';
+  var tiers = ['elite', 'signature', 'performance'];
+  for (var i = 0; i < tiers.length; i++) {
+    if (s.indexOf(tiers[i]) > -1) return cap_(tiers[i]) + (/ceramic|coating/.test(s) ? ' Ceramic' : ' Detail');
+  }
+  if (s.indexOf('express') > -1) return 'Express Detail';
+  if (/maint|wash/.test(s)) return 'Maintenance Wash';
+  return '';
+}
 
 /* ───────────────────────── HELPERS ───────────────────────── */
 
