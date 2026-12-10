@@ -612,7 +612,11 @@ function dailyDigest() {
   };
 
   var rows = '';
-  if (clients.length) rows += section('CLIENTS TO REACH', clients.length) + clients.map(clientLine).join('');
+  // Keep the email workable: most urgent first, capped. The rest are on the Due This Week tab.
+  var MAX_CLIENTS = 15;
+  if (clients.length) rows += section('CLIENTS TO REACH', clients.length) + clients.slice(0, MAX_CLIENTS).map(clientLine).join('') +
+    (clients.length > MAX_CLIENTS ? '<tr><td style="padding:10px 0;' + F + 'font-size:13px;color:#5C5050;">+ ' + (clients.length - MAX_CLIENTS) +
+      ' more on the Due This Week tab.</td></tr>' : '');
   if (fresh.length) rows += section('NEW LEADS NOT CONTACTED', fresh.length) + fresh.map(function (r) {
     var days = Math.floor((new Date() - r[li('Received')]) / 864e5);
     return leadLine(r, 'In since ' + fmt(r[li('Received')]) + (days >= 1 ? ' (' + days + ' day' + (days > 1 ? 's' : '') + ')' : ' (today)'));
@@ -629,7 +633,7 @@ function dailyDigest() {
     rows +
     '<tr><td style="padding-top:18px;"><a href="' + url + '" style="display:inline-block;background:#7D1E2A;color:#F5F2F0;padding:12px 22px;text-decoration:none;' + F + 'font-weight:bold;font-size:14px;">Open CRM</a></td></tr></table>';
   var text = [].concat(
-    clients.map(function (c) { return c.flag.toUpperCase() + ': ' + c.name + ' ' + c.phone + '\n  "' + clientMessage_(c, c.flag) + '"'; }),
+    clients.slice(0, 15).map(function (c) { return c.flag.toUpperCase() + ': ' + c.name + ' ' + c.phone + '\n  "' + clientMessage_(c, c.flag) + '"'; }),
     fresh.map(function (r) { return 'NEW LEAD: ' + r[li('Name')] + ' ' + r[li('Phone')] + ' ' + r[li('Email')]; }),
     due.map(function (r) { return 'LEAD FOLLOW-UP: ' + r[li('Name')] + ' ' + r[li('Phone')] + ' ' + r[li('Email')]; })
   ).join('\n') + '\n\n' + url;
