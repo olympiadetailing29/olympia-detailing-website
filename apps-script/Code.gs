@@ -574,13 +574,13 @@ function dailyDigest() {
   // Clients
   var cs = getClientsSheet_(), cl = cs.getLastRow(), clients = [];
   var ci = function (h) { return CLIENT_HEADERS.indexOf(h); };
-  if (cl >= 2) cs.getRange(2, 1, cl - 1, CLIENT_HEADERS.length).getValues().forEach(function (r) {
+  if (cl >= 2) cs.getRange(2, 1, cl - 1, CLIENT_HEADERS.length).getValues().forEach(function (r, i) {
     var flag = r[ci('Flag')];
     var rank = FLAG_ORDER.indexOf(flag);
     if (!r[ci('Name')] || rank < 0 || SETUP_FLAGS.indexOf(flag) > -1) return;
     clients.push({ rank: rank, flag: flag, name: r[ci('Name')], phone: r[ci('Phone')], email: r[ci('Email')],
       vehicle: r[ci('Vehicle')], cadence: r[ci('Cadence')], last: r[ci('Last Service')], pkg: r[ci('Last Package')],
-      next: r[ci('Next Due')], id: r[ci('Client ID')] });
+      next: r[ci('Next Due')], id: r[ci('Client ID')], row: i + 2 });
   });
   clients.sort(function (a, b) { return a.rank - b.rank || (a.next || a.last || 0) - (b.next || b.last || 0); });
   var needsInfo = 0;
@@ -589,8 +589,11 @@ function dailyDigest() {
   var total = fresh.length + due.length + clients.length;
   if (!total) return;
 
-  var webApp = CONFIG.WEB_APP_URL;
-  var token = crmToken_();
+  // "Mark reached out" opens the client's Last Reached Out cell in the Sheet (tap it, pick today).
+  // A web-app link would be one tap, but Google breaks those when a phone or browser is signed in to 2+ Google accounts.
+  var rowLink = function (c) {
+    return url.replace(/\/edit.*$/, '') + '/edit#gid=' + cs.getSheetId() + '&range=' + colLetter_(ci('Last Reached Out') + 1) + c.row;
+  };
   var clientLine = function (c) {
     var t = tel10(c.phone), msg = clientMessage_(c, c.flag);
     var why = c.flag === 'Overdue' ? 'Overdue since ' + fmt(c.next)
@@ -604,7 +607,7 @@ function dailyDigest() {
       (t ? btn('sms:+1' + t + '?&body=' + encodeURIComponent(msg), 'Text') + btn('tel:+1' + t, 'Call') : '') +
       (c.email ? btn('mailto:' + esc_(c.email) + '?subject=' + encodeURIComponent('Olympia Detailing') + '&body=' +
         encodeURIComponent(msg + '\n\nBook online: ' + CONFIG.BOOKING_URL + '\n' + CONFIG.PHONE_DISPLAY), 'Email') : '') +
-      (webApp && c.id ? btn(webApp + '?a=reached&id=' + encodeURIComponent(c.id) + '&t=' + token, 'Mark reached out') : '') +
+      btn(rowLink(c), 'Mark reached out') +
       '</td></tr>';
   };
 

@@ -93,6 +93,33 @@ Every lead lives on the **Leads** tab until it's worked. The email alert is a he
 - Don't rename the **Leads** tab or reorder its columns. You can add your own columns to the right.
 - Run `setupTracker` from the editor once after updating the script. It's safe to run again, and it reinstalls the 8 AM trigger.
 
+## Client retention (Clients and Due This Week tabs)
+
+The Sheet is named **Olympia Detailing - CRM System**. Tabs: Due This Week, Leads, Open Leads, Clients, Import.
+
+- **Clients tab:** one row per client. Fill in **Cadence** and **Last Service**. **Next Due** and **Flag** calculate themselves, so don't type in those two columns.
+- **Flags:**
+  - **Overdue:** past Next Due.
+  - **Due this week:** due within 7 days.
+  - **Seasonal:** March, April, October or November, and no service in 120+ days.
+  - **Reactivate:** no schedule and no visit in 90+ days.
+  - **Needs cadence** or **Needs last service:** the row can't be scheduled yet.
+  - **Reached out:** Last Reached Out is within the last 7 days, so the client is hidden for a week.
+- **After a job:** update Last Service and Last Package. Next Due resets on its own.
+- **After you text or call:** set Last Reached Out to today. The 8 AM email has a "Mark reached out" button that opens that cell.
+- **Booked leads:** marking a lead Booked on the Leads tab adds it to Clients automatically, unless that email or phone is already there. Set its Cadence and Last Service after the job.
+- **Due This Week tab:** a live list of everyone flagged, most urgent first. It's view-only, so edit on Clients.
+- **8 AM email:** lists clients to reach, each with a ready-to-send text and Text, Call, Email and Mark reached out buttons. New leads and lead follow-ups come after the clients.
+
+### Importing clients from Urable
+
+1. In Urable, export your customer list as a CSV file.
+2. In the Sheet, open the **Import** tab, then go to **File → Import → Upload**, pick the CSV, and choose **Replace current sheet**.
+3. Go to **CRM → Import clients from the Import tab**. The CRM menu only shows on a computer, not in the phone app.
+4. Columns are matched by name (name, phone, email, city, vehicle, last appointment). Anyone already on Clients, matched by email or phone, is skipped.
+5. Every imported client starts as **Needs cadence**. If the export has visit counts and first and last dates, the Notes column suggests a cadence, for example "Suggested cadence: Monthly (10 visits, about every 30 days)."
+6. On the Clients tab, use **Data → Create a filter** and filter Flag = Needs cadence to work through the list. Pick a Cadence on each row, and Next Due appears right away.
+
 ## Changing the script later
 
 After editing `Code.gs`, go to **Deploy → Manage deployments → pencil icon → Version: New version → Deploy**. The URL stays the same, so the website needs no changes.
