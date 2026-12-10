@@ -1093,8 +1093,10 @@ function cap_(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
 /* ───────────────────────── URABLE → CRM (via Zapier) ─────────────────────────
  * Zapier's free plan has no webhooks, so each Zap does one thing: add a row to the "Urable Feed" tab.
- *   Zap 1: Urable "New Customer"  → Google Sheets "Create Spreadsheet Row" (Event = New Customer)
- *   Zap 2: Urable "Completed Job" → Google Sheets "Create Spreadsheet Row" (Event = Job Completed)
+ *   Zap 1: Urable "New or Updated Customer" → Google Sheets "Create Spreadsheet Row" (Event = Customer)
+ *   Zap 2: Urable "Completed Job"           → Google Sheets "Create Spreadsheet Row" (Event = Job Completed)
+ * Urable sends money in cents and dates as epoch milliseconds; both are converted here.
+ * Urable keeps prospects as customers too (status "new" / "contacted"): those stay on Leads, never Clients.
  * Every 10 minutes processUrableFeed() applies new rows. It ALWAYS looks for the customer first:
  *   1. Clients tab, by email, then by phone (digits only). Found → update that row, never a second one.
  *   2. Leads tab, same match. Found → the lead is marked Booked and becomes a client (no duplicate).
@@ -1102,7 +1104,8 @@ function cap_(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
  * A completed job also sets Last Service, Last Package and logs the job in Notes, which resets Next Due.
  * Each feed row gets a Result ("Updated client row 12", "Converted lead row 7", "New client row 380").
  */
-var FEED_HEADERS = ['Received', 'Event', 'Name', 'Email', 'Phone', 'Vehicle', 'Service', 'Total', 'Job Date', 'Urable ID', 'Result', 'Processed At'];
+var FEED_HEADERS = ['Received', 'Event', 'Name', 'Email', 'Phone', 'Vehicle', 'Service', 'Total (cents)', 'Job Date', 'Urable ID',
+  'Urable Status', 'Town', 'Result', 'Processed At'];
 
 function setupFeed_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -1187,15 +1190,21 @@ function applyFeedRow_(r, fi, cs, leads, ci, li, cIdx, lIdx) {
   var event = String(r[fi('Event')] || '').toLowerCase();
   var isJob = /job|complete|paid/.test(event);
   var name = clean_(r[fi('Name')]), email = normEmail_(r[fi('Email')]), phone = String(r[fi('Phone')] || '').trim();
-  var vehicle = clean_(r[fi('Vehicle')]);
+  var vehicle = clean_(r[fi('Vehicle')]), town = clean_(r[fi('Town')]);
+  var ustatus = String(r[fi('Urable Status')] || '').trim().toLowerCase();
   var result;
+
+  // A Urable prospect (not a paying customer yet) belongs on Leads, unless they're already a client.
+  if (!isJob && ustatus && ustatus !== 'existing' && !matchPerson_(cIdx, email, phone, name)) {
+    return upsertProspect_(r, fi, leads, li, lIdx, name, email, phone, vehicle, ustatus);
+  }
 
   var row = matchPerson_(cIdx, email, phone, name);
   if (row) {
     // Existing client: fill blanks only, never overwrite what you typed.
     var cur = cs.getRange(row, 1, 1, CLIENT_HEADERS.length).getValues()[0];
     var fill = function (h, v) { if (v && !cur[ci(h)]) cs.getRange(row, ci(h) + 1).setValue(safeCell_(v)); };
-    fill('Name', name); fill('Email', email); fill('Phone', phone ? formatPhone_(phone) : ''); fill('Vehicle', vehicle);
+    fill('Name', name); fill('Email', email); fill('Phone', phone ? formatPhone_(phone) : ''); fill('Vehicle', vehicle); fill('Town', town);
     result = 'Updated client row ' + row;
   } else {
     var lrow = matchPerson_(lIdx, email, phone, name);
@@ -1206,8 +1215,9 @@ function applyFeedRow_(r, fi, cs, leads, ci, li, cIdx, lIdx) {
         case 'Phone': return phone ? formatPhone_(phone) : (lv ? lv[li('Phone')] : '');
         case 'Email': return email || (lv ? normEmail_(lv[li('Email')]) : '');
         case 'Vehicle': return vehicle || (lv ? lv[li('Vehicle')] : '');
+        case 'Town': return town;
         case 'Status': return 'Active';
-        case 'Notes': return lrow ? 'From website lead, now a Urable customer.' : 'Added from Urable.';
+        case 'Notes': return lrow ? (lv[li('Source')] === IMPORT_SOURCE ? 'Urable prospect, now a customer.' : 'From website lead, now a Urable customer.') : 'Added from Urable.';
         case 'Client Since': return new Date();
         case 'Lead ID': return lv ? lv[li('Lead ID')] : (r[fi('Urable ID')] ? 'U-' + r[fi('Urable ID')] : '');
         case 'Client ID': return newClientId_();
@@ -1227,11 +1237,11 @@ function applyFeedRow_(r, fi, cs, leads, ci, li, cIdx, lIdx) {
   }
 
   if (isJob) {
-    var d = r[fi('Job Date')];
-    if (!(d instanceof Date)) { d = d ? new Date(d) : new Date(); if (isNaN(d)) d = new Date(); }
+    var d = toDate_(r[fi('Job Date')]);
     var svc = clean_(r[fi('Service')]);
     var pkg = matchPackage_(svc);
-    var total = r[fi('Total')] === '' ? '' : String(r[fi('Total')]).replace(/[^\d.]/g, '');
+    var cents = Number(String(r[fi('Total (cents)')]).replace(/[^\d.]/g, ''));
+    var total = cents ? (cents / 100).toFixed(cents % 100 ? 2 : 0) : '';
     cs.getRange(row, ci('Last Service') + 1).setValue(d);
     if (pkg || svc) cs.getRange(row, ci('Last Package') + 1).setValue(safeCell_(pkg || truncate_(svc, 60)));
     var notesCell = cs.getRange(row, ci('Notes') + 1);
@@ -1240,6 +1250,46 @@ function applyFeedRow_(r, fi, cs, leads, ci, li, cIdx, lIdx) {
     result += ' · job logged ' + Utilities.formatDate(d, CONFIG.TIMEZONE, 'MMM d');
   }
   return result;
+}
+
+/** Urable dates arrive as epoch ms (number or digits); Zapier may also send ISO text. Blank/bad → now. */
+function toDate_(v) {
+  if (v instanceof Date) return v;
+  var s = String(v || '').trim();
+  var d = /^\d{10,13}$/.test(s) ? new Date(Number(s) * (s.length === 10 ? 1000 : 1)) : s ? new Date(s) : new Date();
+  return isNaN(d) ? new Date() : d;
+}
+
+/** Prospect from Urable: fill blanks on the matching lead, or add one (shows in the 8 AM email tomorrow). */
+function upsertProspect_(r, fi, leads, li, lIdx, name, email, phone, vehicle, ustatus) {
+  var lrow = matchPerson_(lIdx, email, phone, name);
+  if (lrow) {
+    var cur = leads.getRange(lrow, 1, 1, LEAD_HEADERS.length).getValues()[0];
+    var fill = function (h, v) { if (v && !cur[li(h)]) leads.getRange(lrow, li(h) + 1).setValue(safeCell_(v)); };
+    fill('Name', name); fill('Email', email); fill('Phone', phone ? formatPhone_(phone) : ''); fill('Vehicle', vehicle);
+    return 'Matched lead row ' + lrow + ' (Urable prospect)';
+  }
+  var fu = new Date(); fu.setDate(fu.getDate() + 1); fu.setHours(0, 0, 0, 0);
+  var row = LEAD_HEADERS.map(function (h) {
+    switch (h) {
+      case 'Received': return new Date();
+      case 'Source': return IMPORT_SOURCE;
+      case 'Status': return ustatus === 'contacted' ? 'Contacted' : 'New';
+      case 'Name': return name;
+      case 'Email': return email;
+      case 'Phone': return phone ? formatPhone_(phone) : '';
+      case 'Vehicle': return vehicle;
+      case 'Customer Email': return 'Not sent (Urable)';
+      case 'Lead ID': return r[fi('Urable ID')] ? 'U-' + r[fi('Urable ID')] : '';
+      case 'Notes': return 'Added in Urable (status: ' + ustatus + ').';
+      case 'Follow-up Date': return fu;
+      default: return '';
+    }
+  }).map(safeCell_);
+  leads.appendRow(row);
+  var n = leads.getLastRow();
+  addToIndex_(lIdx, n, email, phone, name);
+  return 'New lead row ' + n + ' (Urable prospect)';
 }
 
 /** "Signature Detail Package - SUV" → "Signature Detail". Ceramic names checked first. */
