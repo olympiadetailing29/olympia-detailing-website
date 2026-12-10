@@ -50,6 +50,7 @@ var LEAD_HEADERS = [
   'Contacted On', 'Follow-up Date'
 ];
 var STATUS_OPTIONS = ['New', 'Contacted', 'Quoted', 'Booked', 'Lost'];
+var IMPORT_SOURCE = 'Urable import'; // leads brought in from Urable: never flagged red, surfaced by Follow-up Date
 
 var SOURCES = {
   popup:   { label: 'Popup (10% off)',     offer: true  },
@@ -467,7 +468,7 @@ function setupTracker() {
     return b.build();
   };
   sheet.setConditionalFormatRules([
-    rule('=AND(' + S + '="New",' + R + '<>"",NOW()-' + R + '>1)', '#F4C7C3'),
+    rule('=AND(' + S + '="New",' + R + '<>"",NOW()-' + R + '>1,$' + L('Source') + '2<>"' + IMPORT_SOURCE + '")', '#F4C7C3'),
     rule('=AND(' + F + '<>"",' + F + '<=TODAY(),' + S + '<>"Booked",' + S + '<>"Lost")', '#FCE8B2'),
     rule('=' + S + '="New"', '#FFF6D5'),
     rule('=OR(' + S + '="Contacted",' + S + '="Quoted")', '#DCE8FB'),
@@ -493,7 +494,7 @@ function setupTracker() {
   [95, 130, 150, 120, 210, 140, 170, 300, 110, 260].forEach(function (w, i) { open.setColumnWidth(i + 1, w); });
   var openAll = open.getRange('A2:J');
   open.setConditionalFormatRules([
-    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=AND($A2="New",$B2<>"",NOW()-$B2>1)').setBackground('#F4C7C3').setRanges([openAll]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=AND($A2="New",$B2<>"",NOW()-$B2>1,$F2<>"' + IMPORT_SOURCE + '")').setBackground('#F4C7C3').setRanges([openAll]).build(),
     SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=AND($I2<>"",$I2<=TODAY())').setBackground('#FCE8B2').setRanges([openAll]).build()
   ]);
   var prot = open.protect().setDescription('Auto-filled from Leads');
@@ -559,7 +560,8 @@ function dailyDigest() {
     if (!r[li('Received')]) return;
     var st = r[li('Status')], fu = r[li('Follow-up Date')];
     if (st === 'Booked' || st === 'Lost') return;
-    if (st === 'New') fresh.push(r);
+    // Imported (old) leads only show up on their follow-up date, not as fresh "new" leads.
+    if (st === 'New' && r[li('Source')] !== IMPORT_SOURCE) fresh.push(r);
     else if (fu instanceof Date && fu <= endToday) due.push(r);
   });
   var leadLine = function (r, why) {
