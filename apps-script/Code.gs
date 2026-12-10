@@ -30,7 +30,9 @@ var CONFIG = {
   FROM_EMAIL: 'support@olympiadetailing.com',
   // New-lead alerts go here. Leave blank to use the account that owns this script.
   // Several inboxes: 'a@x.com,b@y.com'
-  ALERT_EMAILS: 'support@olympiadetailing.com'
+  ALERT_EMAILS: 'support@olympiadetailing.com',
+  OPEN_TAB: 'Open Leads',
+  DIGEST_HOUR: 8   // daily "leads needing attention" email, local time
 };
 
 // Column order of the Leads tab. Add new columns at the END only.
@@ -38,7 +40,8 @@ var CONFIG = {
 var LEAD_HEADERS = [
   'Received', 'Source', 'Status', 'Name', 'Email', 'Phone', 'Vehicle',
   'What They Need', 'Already Tried', 'Why Now', 'Photos', 'Promo Code',
-  'SMS Consent', 'Page', 'Customer Email', 'Lead ID', 'Notes'
+  'SMS Consent', 'Page', 'Customer Email', 'Lead ID', 'Notes',
+  'Contacted On', 'Follow-up Date'
 ];
 var STATUS_OPTIONS = ['New', 'Contacted', 'Quoted', 'Booked', 'Lost'];
 
@@ -105,7 +108,7 @@ function handleLead_(d) {
   lead.id = 'L' + Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyMMdd-HHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
   lead.promo = SOURCES[source].offer ? CONFIG.PROMO_CODE : '';
 
-  var row = appendLead_(lead);
+  appendLead_(lead);
   cache.put(dupKey, '1', 600);
 
   // Customer confirmation
@@ -116,7 +119,7 @@ function handleLead_(d) {
     console.error('Customer email failed', err);
     status = 'Failed: ' + String(err.message || err).slice(0, 120);
   }
-  getLeadsSheet_().getRange(row, LEAD_HEADERS.indexOf('Customer Email') + 1).setValue(status);
+  setLeadCell_(lead.id, 'Customer Email', status);
 
   // Owner alert
   try {
@@ -146,7 +149,9 @@ function appendLead_(lead) {
     'Page': lead.page,
     'Customer Email': 'Sending...',
     'Lead ID': lead.id,
-    'Notes': ''
+    'Notes': '',
+    'Contacted On': '',
+    'Follow-up Date': ''
   };
   var rowValues = LEAD_HEADERS.map(function (h) { return safeCell_(values[h]); });
 
@@ -155,7 +160,7 @@ function appendLead_(lead) {
   try {
     var sheet = getLeadsSheet_();
     sheet.appendRow(rowValues);
-    return sheet.getLastRow();
+    sortNewestFirst_(sheet);
   } finally {
     lock.releaseLock();
   }
@@ -381,6 +386,7 @@ function setup() {
   if (blank && ss.getSheets().length > 1 && blank.getLastRow() === 0) ss.deleteSheet(blank);
 
   getPhotoFolder_();
+  setupTracker();
   console.log('Setup complete. Alerts go to: ' + (CONFIG.ALERT_EMAILS || Session.getEffectiveUser().getEmail()));
 }
 
@@ -395,6 +401,193 @@ function sendTestLeads() {
     vehicle: '2023 Porsche Cayenne GTS', message: 'Swirl marks on the hood. Want ceramic before winter.', page: 'TEST'
   })));
 }
+
+
+/* ───────────────────────── LEAD TRACKER ─────────────────────────
+ * The Leads tab is where every lead lives until it's worked:
+ *   - Newest leads sit at the top.
+ *   - Change Status from New and "Contacted On" fills in by itself.
+ *   - Set a Follow-up Date to get reminded.
+ *   - Colors: red = New and untouched 24h+, orange = follow-up due,
+ *     yellow = New, blue = Contacted/Quoted, green = Booked, grey = Lost.
+ * The Open Leads tab lists everything not Booked or Lost.
+ * A daily email at 8 AM lists New leads and due follow-ups (nothing sent if all clear).
+ */
+
+/** Run once (setup() also runs it). Safe to run again. */
+function setupTracker() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = getLeadsSheet_();
+  var cols = LEAD_HEADERS.length;
+  var maxRows = sheet.getMaxRows();
+  if (sheet.getMaxColumns() < cols) sheet.insertColumnsAfter(sheet.getMaxColumns(), cols - sheet.getMaxColumns());
+
+  sheet.getRange(1, 1, 1, cols).setValues([LEAD_HEADERS])
+    .setFontWeight('bold').setBackground('#1A0A0A').setFontColor('#F5F2F0');
+  sheet.setFrozenRows(1);
+  sheet.setFrozenColumns(0);
+
+  var c = function (h) { return LEAD_HEADERS.indexOf(h) + 1; };
+  var L = function (h) { return colLetter_(c(h)); };
+  sheet.getRange(2, c('Received'), maxRows - 1, 1).setNumberFormat('mmm d, yyyy h:mm am/pm');
+  sheet.getRange(2, c('Status'), maxRows - 1, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(STATUS_OPTIONS, true).setAllowInvalid(false).build());
+  sheet.getRange(2, c('Contacted On'), maxRows - 1, 1).setNumberFormat('mmm d, yyyy');
+  sheet.getRange(2, c('Follow-up Date'), maxRows - 1, 1).setNumberFormat('mmm d, yyyy').setDataValidation(
+    SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false)
+      .setHelpText('Pick a date to be reminded about this lead.').build());
+  sheet.setColumnWidth(c('Status'), 105);
+  sheet.setColumnWidth(c('Notes'), 260);
+  sheet.setColumnWidth(c('Contacted On'), 120);
+  sheet.setColumnWidth(c('Follow-up Date'), 120);
+
+  // Row colors. First matching rule wins.
+  var all = sheet.getRange(2, 1, maxRows - 1, cols);
+  var S = '$' + L('Status') + '2', R = '$' + L('Received') + '2', F = '$' + L('Follow-up Date') + '2';
+  var rule = function (formula, bg, font) {
+    var b = SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(formula).setBackground(bg).setRanges([all]);
+    if (font) b.setFontColor(font);
+    return b.build();
+  };
+  sheet.setConditionalFormatRules([
+    rule('=AND(' + S + '="New",' + R + '<>"",NOW()-' + R + '>1)', '#F4C7C3'),
+    rule('=AND(' + F + '<>"",' + F + '<=TODAY(),' + S + '<>"Booked",' + S + '<>"Lost")', '#FCE8B2'),
+    rule('=' + S + '="New"', '#FFF6D5'),
+    rule('=OR(' + S + '="Contacted",' + S + '="Quoted")', '#DCE8FB'),
+    rule('=' + S + '="Booked"', '#D9EAD3'),
+    rule('=' + S + '="Lost"', '#EEEEEE', '#888080')
+  ]);
+  sortNewestFirst_(sheet);
+
+  // Open Leads tab: live list of everything not Booked or Lost, newest first. Read-only view.
+  var open = ss.getSheetByName(CONFIG.OPEN_TAB) || ss.insertSheet(CONFIG.OPEN_TAB, 1);
+  open.clear();
+  open.clearConditionalFormatRules();
+  var pick = ['Status', 'Received', 'Name', 'Phone', 'Email', 'Source', 'Vehicle', 'What They Need', 'Follow-up Date', 'Notes'];
+  var q = "select " + pick.map(L).join(', ') +
+    " where " + L('Received') + " is not null and " + L('Status') + " <> 'Booked' and " + L('Status') + " <> 'Lost'" +
+    " order by " + L('Received') + " desc";
+  open.getRange('A1').setFormula('=IFERROR(QUERY(' + quoteTab_(CONFIG.LEADS_TAB) + '!A1:' + L(LEAD_HEADERS[cols - 1]) + ',"' + q + '",1),"No open leads")');
+  open.getRange('A1').setNote('This tab updates by itself. To change a lead, edit its Status, Follow-up Date or Notes on the Leads tab.');
+  open.getRange(1, 1, 1, pick.length).setFontWeight('bold').setBackground('#7D1E2A').setFontColor('#F5F2F0');
+  open.setFrozenRows(1);
+  open.getRange('B2:B').setNumberFormat('mmm d, h:mm am/pm');
+  open.getRange('I2:I').setNumberFormat('mmm d, yyyy');
+  [95, 130, 150, 120, 210, 140, 170, 300, 110, 260].forEach(function (w, i) { open.setColumnWidth(i + 1, w); });
+  var openAll = open.getRange('A2:J');
+  open.setConditionalFormatRules([
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=AND($A2="New",$B2<>"",NOW()-$B2>1)').setBackground('#F4C7C3').setRanges([openAll]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=AND($I2<>"",$I2<=TODAY())').setBackground('#FCE8B2').setRanges([openAll]).build()
+  ]);
+  var prot = open.protect().setDescription('Auto-filled from Leads');
+  prot.setWarningOnly(true);
+
+  installDigestTrigger_();
+  console.log('Tracker ready.');
+}
+
+/** Simple trigger: stamps "Contacted On" the first time a lead's Status moves off New. */
+function onEdit(e) {
+  try {
+    var sheet = e.range.getSheet();
+    if (sheet.getName() !== CONFIG.LEADS_TAB || e.range.getRow() < 2) return;
+    var statusCol = LEAD_HEADERS.indexOf('Status') + 1;
+    var contactedCol = LEAD_HEADERS.indexOf('Contacted On') + 1;
+    if (e.range.getColumn() > statusCol || e.range.getLastColumn() < statusCol) return;
+    for (var r = e.range.getRow(); r <= e.range.getLastRow(); r++) {
+      var status = sheet.getRange(r, statusCol).getValue();
+      var stamp = sheet.getRange(r, contactedCol);
+      if (status && status !== 'New' && status !== 'Lost' && !stamp.getValue()) stamp.setValue(new Date());
+    }
+  } catch (err) {
+    console.error('onEdit', err);
+  }
+}
+
+/** Daily email listing leads that need attention. Sends nothing when all clear. */
+function dailyDigest() {
+  var sheet = getLeadsSheet_();
+  var last = sheet.getLastRow();
+  if (last < 2) return;
+  var data = sheet.getRange(2, 1, last - 1, LEAD_HEADERS.length).getValues();
+  var i = function (h) { return LEAD_HEADERS.indexOf(h); };
+  var today = new Date(); today.setHours(23, 59, 59, 999);
+  var fresh = [], due = [];
+  data.forEach(function (r) {
+    if (!r[i('Received')]) return;
+    var status = r[i('Status')], fu = r[i('Follow-up Date')];
+    if (status === 'Booked' || status === 'Lost') return;
+    if (status === 'New') fresh.push(r);
+    else if (fu instanceof Date && fu <= today) due.push(r);
+  });
+  if (!fresh.length && !due.length) return;
+
+  var url = SpreadsheetApp.getActiveSpreadsheet().getUrl();
+  var line = function (r, why) {
+    var tel = String(r[i('Phone')]).replace(/\D/g, '');
+    return '<tr><td style="padding:10px 0;border-bottom:1px solid #D6D0CE;font-family:Helvetica,Arial,sans-serif;font-size:14px;color:#1A0A0A;line-height:1.5;">' +
+      '<b>' + esc_(r[i('Name')] || '(no name)') + '</b> &middot; ' + esc_(r[i('Source')]) + '<br>' +
+      '<a href="tel:+1' + tel.slice(-10) + '" style="color:#7D1E2A;">' + esc_(r[i('Phone')]) + '</a> &middot; ' +
+      '<a href="mailto:' + esc_(r[i('Email')]) + '" style="color:#7D1E2A;">' + esc_(r[i('Email')]) + '</a><br>' +
+      '<span style="color:#5C5050;">' + why + '</span></td></tr>';
+  };
+  var fmt = function (d) { return Utilities.formatDate(d, CONFIG.TIMEZONE, 'MMM d'); };
+  var rows = '';
+  if (fresh.length) {
+    rows += '<tr><td style="padding:16px 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:1px;color:#7D1E2A;font-weight:bold;">NOT CONTACTED YET (' + fresh.length + ')</td></tr>';
+    rows += fresh.map(function (r) {
+      var days = Math.floor((new Date() - r[i('Received')]) / 864e5);
+      return line(r, 'In since ' + fmt(r[i('Received')]) + (days >= 1 ? ' (' + days + ' day' + (days > 1 ? 's' : '') + ')' : ' (today)'));
+    }).join('');
+  }
+  if (due.length) {
+    rows += '<tr><td style="padding:16px 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:1px;color:#7D1E2A;font-weight:bold;">FOLLOW-UP DUE (' + due.length + ')</td></tr>';
+    rows += due.map(function (r) { return line(r, r[i('Status')] + ' &middot; follow-up ' + fmt(r[i('Follow-up Date')]) + (r[i('Notes')] ? ' &middot; ' + esc_(truncate_(r[i('Notes')], 120)) : '')); }).join('');
+  }
+  var html = '<table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">' +
+    '<tr><td style="font-family:Helvetica,Arial,sans-serif;font-size:18px;font-weight:bold;color:#1A0A0A;padding-bottom:4px;">' +
+    (fresh.length + due.length) + ' lead' + (fresh.length + due.length > 1 ? 's' : '') + ' need attention</td></tr>' + rows +
+    '<tr><td style="padding-top:18px;"><a href="' + url + '" style="display:inline-block;background:#7D1E2A;color:#F5F2F0;padding:12px 22px;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-weight:bold;font-size:14px;">Open Leads Sheet</a></td></tr></table>';
+  var text = [].concat(
+    fresh.map(function (r) { return 'NEW: ' + r[i('Name')] + ' ' + r[i('Phone')] + ' ' + r[i('Email')]; }),
+    due.map(function (r) { return 'FOLLOW-UP: ' + r[i('Name')] + ' ' + r[i('Phone')] + ' ' + r[i('Email')]; })
+  ).join('\n') + '\n\n' + url;
+  MailApp.sendEmail({
+    to: CONFIG.ALERT_EMAILS || Session.getEffectiveUser().getEmail(),
+    subject: (fresh.length + due.length) + ' lead' + (fresh.length + due.length > 1 ? 's' : '') + ' need attention: ' +
+      fresh.length + ' new, ' + due.length + ' follow-up',
+    body: text, htmlBody: html, name: CONFIG.BUSINESS_NAME + ' Leads'
+  });
+}
+
+function installDigestTrigger_() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'dailyDigest') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('dailyDigest').timeBased().atHour(CONFIG.DIGEST_HOUR).everyDays(1)
+    .inTimezone(CONFIG.TIMEZONE).create();
+}
+
+function sortNewestFirst_(sheet) {
+  var last = sheet.getLastRow();
+  if (last > 2) sheet.getRange(2, 1, last - 1, LEAD_HEADERS.length).sort({ column: 1, ascending: false });
+}
+
+function setLeadCell_(leadId, header, value) {
+  var sheet = getLeadsSheet_();
+  var idCol = LEAD_HEADERS.indexOf('Lead ID') + 1;
+  var hit = sheet.getRange(2, idCol, Math.max(sheet.getLastRow() - 1, 1), 1)
+    .createTextFinder(leadId).matchEntireCell(true).findNext();
+  if (hit) sheet.getRange(hit.getRow(), LEAD_HEADERS.indexOf(header) + 1).setValue(value);
+}
+
+function colLetter_(n) {
+  var s = '';
+  while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+  return s;
+}
+
+function quoteTab_(name) { return "'" + name.replace(/'/g, "''") + "'"; }
 
 /* ───────────────────────── HELPERS ───────────────────────── */
 

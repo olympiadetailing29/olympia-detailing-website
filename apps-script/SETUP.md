@@ -72,13 +72,26 @@ After Netlify deploys:
 
 ---
 
-## Using the Sheet
+## Using the Sheet (your lead tracker)
 
-- **Status** column: set each lead to New, Contacted, Quoted, Booked, or Lost from the dropdown.
-- **Customer Email** column: shows `Sent` or `Failed: reason`. If it failed, follow up by text.
-- **Notes**: write anything you want. The script never overwrites it.
+Every lead lives on the **Leads** tab until it's worked. The email alert is a heads-up, and the Sheet is the record.
+
+- **Newest leads sit at the top.**
+- **Status:** tap the cell and pick New, Contacted, Quoted, Booked, or Lost. Moving a lead off New stamps **Contacted On** with the date.
+- **Follow-up Date:** pick a date to be reminded about that lead.
+- **Notes:** write anything you want. The script never overwrites it.
+- **Row colors:**
+  - Red: New and not contacted for 24+ hours.
+  - Orange: follow-up date is today or past.
+  - Yellow: New.
+  - Blue: Contacted or Quoted.
+  - Green: Booked.
+  - Grey: Lost.
+- **Open Leads tab:** a live, read-only list of every lead that isn't Booked or Lost, newest first. Make changes on the Leads tab.
+- **Daily 8 AM email:** goes to `ALERT_EMAILS` and lists every lead still New plus any follow-up that's due. If nothing needs attention, nothing is sent.
+- **Customer Email column:** shows `Sent` or `Failed: reason`. If it failed, follow up by text.
 - Don't rename the **Leads** tab or reorder its columns. You can add your own columns to the right.
-- You can add other tabs. A **Clients** tab is coming in the next step and will match on Email and Phone.
+- Run `setupTracker` from the editor once after updating the script. It's safe to run again, and it reinstalls the 8 AM trigger.
 
 ## Changing the script later
 
