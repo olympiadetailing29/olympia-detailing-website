@@ -19,7 +19,7 @@ Photos from the contact form go to a private Drive folder named **Olympia Detail
 
 ## Step 1: Create the Sheet
 
-1. Signed in as **olympiadetailing@gmail.com**, open **sheets.new**.
+1. Signed in as **support@olympiadetailing.com**, open **sheets.new**. Lead emails send from whichever account owns the script.
 2. Name it **Olympia Detailing - Leads**.
 
 ## Step 2: Paste the script
@@ -33,7 +33,7 @@ Photos from the contact form go to a private Drive folder named **Olympia Detail
 ## Step 3: Run setup and grant permissions
 
 1. In the toolbar's function dropdown, choose **setup**, then click **Run**.
-2. Click **Review permissions** and choose your Gmail account.
+2. Click **Review permissions** and choose support@olympiadetailing.com.
 3. You'll see **"Google hasn't verified this app."** This is normal for your own script. Click **Advanced → Go to Olympia Lead Capture (unsafe) → Allow**.
 4. Go back to the Sheet. A **Leads** tab now has a black header row.
 
@@ -88,7 +88,7 @@ Customer emails reply to, and lead alerts go to, `support@olympiadetailing.com` 
 
 ## Limits
 
-- A free Gmail account can email **100 recipients a day** from a script. Each lead uses 2 (customer and you), so that covers about 50 leads a day.
+- A Google Workspace account (support@) can email **1,500 recipients a day** from a script. Each lead uses 2 (customer and you).
 - A repeat submission from the same email on the same form within 10 minutes is skipped, so a double tap doesn't send two emails.
 - Spam guards: a hidden field that bots fill in, a too-fast-submit check, and server-side email and phone checks.
 

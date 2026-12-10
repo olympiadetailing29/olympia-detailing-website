@@ -27,8 +27,7 @@ var CONFIG = {
   LEADS_TAB: 'Leads',
   PHOTO_FOLDER_NAME: 'Olympia Detailing - Lead Photos',
   TIMEZONE: 'America/New_York',
-  // Customer emails come from (or reply to) this address. If the script runs under a
-  // different account, this must be a verified Gmail "Send mail as" alias to show as the sender.
+  // Customer emails reply to this address. Install the script under this account so they also come from it.
   FROM_EMAIL: 'support@olympiadetailing.com',
   // New-lead alerts go here. Leave blank to use the account that owns this script.
   // Several inboxes: 'a@x.com,b@y.com'
@@ -206,15 +205,9 @@ function sendCustomerEmail_(lead) {
   sendAsBusiness_(lead.email, subject, text, html);
 }
 
-// Sends from FROM_EMAIL when the script runs as that account or it is a verified alias;
-// otherwise sends from the script owner's address with replies going to FROM_EMAIL.
+// The script runs under the FROM_EMAIL account (support@), so mail goes out from it directly.
+// If you ever run it under another account, replies still go to FROM_EMAIL.
 function sendAsBusiness_(to, subject, text, html) {
-  var me = Session.getEffectiveUser().getEmail().toLowerCase();
-  var from = CONFIG.FROM_EMAIL.toLowerCase();
-  if (me !== from && GmailApp.getAliases().map(function (a) { return a.toLowerCase(); }).indexOf(from) !== -1) {
-    GmailApp.sendEmail(to, subject, text, { htmlBody: html, name: CONFIG.BUSINESS_NAME, from: CONFIG.FROM_EMAIL, replyTo: CONFIG.FROM_EMAIL });
-    return;
-  }
   MailApp.sendEmail({ to: to, subject: subject, body: text, htmlBody: html, name: CONFIG.BUSINESS_NAME, replyTo: CONFIG.FROM_EMAIL });
 }
 
