@@ -27,9 +27,12 @@ var CONFIG = {
   LEADS_TAB: 'Leads',
   PHOTO_FOLDER_NAME: 'Olympia Detailing - Lead Photos',
   TIMEZONE: 'America/New_York',
-  // Leave blank to send new-lead alerts to the Google account that owns this script.
-  // To alert a different inbox (or two), list them here: 'a@x.com,b@y.com'
-  ALERT_EMAILS: ''
+  // Customer emails come from (or reply to) this address. If the script runs under a
+  // different account, this must be a verified Gmail "Send mail as" alias to show as the sender.
+  FROM_EMAIL: 'support@olympiadetailing.com',
+  // New-lead alerts go here. Leave blank to use the account that owns this script.
+  // Several inboxes: 'a@x.com,b@y.com'
+  ALERT_EMAILS: 'support@olympiadetailing.com'
 };
 
 // Column order of the Leads tab. Add new columns at the END only.
@@ -200,13 +203,19 @@ function sendCustomerEmail_(lead) {
       'The Olympia Detailing Team\n' + CONFIG.PHONE_DISPLAY + ' · olympiadetailing.com';
   }
 
-  MailApp.sendEmail({
-    to: lead.email,
-    subject: subject,
-    body: text,
-    htmlBody: html,
-    name: CONFIG.BUSINESS_NAME
-  });
+  sendAsBusiness_(lead.email, subject, text, html);
+}
+
+// Sends from FROM_EMAIL when the script runs as that account or it is a verified alias;
+// otherwise sends from the script owner's address with replies going to FROM_EMAIL.
+function sendAsBusiness_(to, subject, text, html) {
+  var me = Session.getEffectiveUser().getEmail().toLowerCase();
+  var from = CONFIG.FROM_EMAIL.toLowerCase();
+  if (me !== from && GmailApp.getAliases().map(function (a) { return a.toLowerCase(); }).indexOf(from) !== -1) {
+    GmailApp.sendEmail(to, subject, text, { htmlBody: html, name: CONFIG.BUSINESS_NAME, from: CONFIG.FROM_EMAIL, replyTo: CONFIG.FROM_EMAIL });
+    return;
+  }
+  MailApp.sendEmail({ to: to, subject: subject, body: text, htmlBody: html, name: CONFIG.BUSINESS_NAME, replyTo: CONFIG.FROM_EMAIL });
 }
 
 function sendOwnerAlert_(lead, customerEmailStatus) {

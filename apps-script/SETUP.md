@@ -84,7 +84,7 @@ After Netlify deploys:
 
 After editing `Code.gs`, go to **Deploy → Manage deployments → pencil icon → Version: New version → Deploy**. The URL stays the same, so the website needs no changes.
 
-To send alerts to another inbox, set `ALERT_EMAILS` near the top of `Code.gs`. Example: `'support@olympiadetailing.com'`.
+Customer emails reply to, and lead alerts go to, `support@olympiadetailing.com` (`FROM_EMAIL` and `ALERT_EMAILS` near the top of `Code.gs`).
 
 ## Limits
 
