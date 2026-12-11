@@ -1615,7 +1615,19 @@ function setupSocial_() {
   log.getRange('A2:A').setNumberFormat('ddd mmm d, yyyy');
   log.getRange('B2:B').setDataValidation(SpreadsheetApp.newDataValidation()
     .requireValueInList(['GBP Photo', 'IG Reel', 'IG Story', 'IG Post', 'YouTube'], true).build());
-  log.getRange('E2:E1000').insertCheckboxes();
+  // Keep only real task rows (drops blank checkbox-only rows) and give each one a checkbox.
+  var last = log.getLastRow();
+  if (last >= 2) {
+    var keep = log.getRange(2, 1, last - 1, SOCIAL_HEADERS.length).getValues().filter(function (r) { return r[0] || r[1]; });
+    log.getRange(2, 1, last - 1, SOCIAL_HEADERS.length).clearContent().clearDataValidations();
+    if (keep.length) {
+      log.getRange(2, 1, keep.length, SOCIAL_HEADERS.length).setValues(keep);
+      log.getRange(2, 5, keep.length, 1).insertCheckboxes();
+      log.getRange(2, 5, keep.length, 1).setValues(keep.map(function (r) { return [r[4] === true]; }));
+    }
+  }
+  log.getRange('B2:B').setDataValidation(SpreadsheetApp.newDataValidation()
+    .requireValueInList(['GBP Photo', 'IG Reel', 'IG Story', 'IG Post', 'YouTube'], true).build());
   [130, 100, 380, 380, 60].forEach(function (w, i) { log.setColumnWidth(i + 1, w); });
   log.getRange('E1').setNote('Tick when it\'s posted. Extra posts count too: add a row with the date and channel, then tick.');
   setupGoals_();
