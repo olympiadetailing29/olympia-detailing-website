@@ -511,6 +511,7 @@ function setupCRM() {
   setupClients_();
   setupFeed_();
   setupReviews_();
+  setupSocial_();
   SpreadsheetApp.getActiveSpreadsheet().rename(CONFIG.SPREADSHEET_NAME);
   console.log('CRM ready.');
 }
@@ -943,6 +944,7 @@ function onOpen() {
     .addItem('Import clients from the Import tab', 'importClients')
     .addItem('Send the 8 AM email now', 'dailyDigest')
     .addItem('Send the Reviews email now', 'reviewsDigest')
+    .addItem('Send the Social & Google email now', 'socialDigest')
     .addItem('Process the Urable feed now', 'processUrableFeed')
     .addToUi();
 }
@@ -1559,6 +1561,197 @@ function reviewsDigest() {
   MailApp.sendEmail({
     to: CONFIG.ALERT_EMAILS || Session.getEffectiveUser().getEmail(),
     subject: subject, body: text, htmlBody: html, name: CONFIG.BUSINESS_NAME + ' Reviews'
+  });
+}
+
+/* ───────────────────────── SOCIAL & GOOGLE UPDATES + GOALS ─────────────────────────
+ * Daily email "Social & Google Updates – <date>": a reminder to post a photo to Google Business Profile,
+ * plus one Instagram story or reel idea (they alternate) with a ready caption.
+ * Each task is logged on the Social Log tab with a Done checkbox. Tap "Mark done" in the email to tick it.
+ * Goals tab: every target in one place (reviews, GBP, Instagram, room for YouTube). Edit the Target column freely.
+ */
+var SOCIAL_TAB = 'Social Log';
+var GOALS_TAB = 'Goals';
+var SOCIAL_HEADERS = ['Date', 'Channel', 'Task', 'Caption', 'Done'];
+// Mon..Sun. Instagram alternates story and reel: 4 stories, 3 reels a week.
+var IG_PLAN = ['IG Story', 'IG Reel', 'IG Story', 'IG Reel', 'IG Story', 'IG Reel', 'IG Story'];
+var GBP_REMINDER = 'Post one photo from a recent job to your Google Business Profile.';
+var WEEKLY_GOALS = [ // [goal, channel on Social Log, default weekly target]
+  ['Google Business Profile photos', 'GBP Photo', 5],
+  ['Instagram reels', 'IG Reel', 3],
+  ['Instagram stories', 'IG Story', 4]
+];
+
+// [task, caption]. Picked by day of year so nothing repeats for weeks. Winter adds salt content.
+var SOCIAL_IDEAS = {
+  'IG Reel': [
+    ['Water beading clip on a ceramic-coated hood (spray bottle or hose).', 'This is what hydrophobic looks like. Ceramic coating, 3 to 10 years of protection.'],
+    ['15-second before/after with a hard cut on the beat.', 'Wait for it. Full interior reset.'],
+    ['Foam cannon pass, slow motion.', 'Foam bath therapy. Every Olympia wash starts here.'],
+    ['Carpet extraction clip: the dirty water stripe.', 'Oddly satisfying. Deep shampoo and extraction.'],
+    ['Day-in-the-life: van arrives, set-up, finished car, 3 clips.', 'Mobile detailing, start to finish. We come to you.'],
+    ['Paint correction 50/50: tape line, polish one side.', '50/50. Swirls out, gloss back.']
+  ],
+  'IG Story': [
+    ['Behind the scenes of today\'s job, 2-3 clips. Add a poll: "Guess the hours."', 'On site in {town} today.'],
+    ['Post today\'s open slots with a link sticker to booking.', 'Two openings this week. Tap to book.'],
+    ['Quick tip story: how to wash a ceramic-coated car between details.', 'Ceramic care tip: pH-neutral soap, two buckets, no automatic washes.'],
+    ['Reshare a client tag or a recent review screenshot.', 'Thank you! Reviews like this keep us going.'],
+    ['Before/after slider story of one detail.', 'Swipe-worthy. Before and after.'],
+    ['Q&A sticker: "Ask me anything about detailing."', 'Ask me anything. Ceramic, paint, interiors.']
+  ],
+  winter: [
+    ['IG Reel', 'Undercarriage or wheel-well rinse showing salt runoff.', 'Road salt eats cars. Winter decon gets it off before it gets in.'],
+    ['IG Story', 'Poll: "When did you last wash off the salt?"', 'Salt season check-in. Your car needs a rinse more than you think.']
+  ]
+};
+
+function setupSocial_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var log = ss.getSheetByName(SOCIAL_TAB) || ss.insertSheet(SOCIAL_TAB);
+  log.getRange(1, 1, 1, SOCIAL_HEADERS.length).setValues([SOCIAL_HEADERS])
+    .setFontWeight('bold').setBackground('#1A0A0A').setFontColor('#F5F2F0');
+  log.setFrozenRows(1);
+  log.getRange('A2:A').setNumberFormat('ddd mmm d, yyyy');
+  log.getRange('B2:B').setDataValidation(SpreadsheetApp.newDataValidation()
+    .requireValueInList(['GBP Photo', 'IG Reel', 'IG Story', 'IG Post', 'YouTube'], true).build());
+  log.getRange('E2:E1000').insertCheckboxes();
+  [130, 100, 380, 380, 60].forEach(function (w, i) { log.setColumnWidth(i + 1, w); });
+  log.getRange('E1').setNote('Tick when it\'s posted. Extra posts count too: add a row with the date and channel, then tick.');
+  setupGoals_();
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'socialDigest') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('socialDigest').timeBased().atHour(CONFIG.DIGEST_HOUR).nearMinute(30).everyDays(1)
+    .inTimezone(CONFIG.TIMEZONE).create();
+}
+
+function setupGoals_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(GOALS_TAB) || ss.insertSheet(GOALS_TAB, 1);
+  var old = {}; // keep jp's edited targets on a re-run
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(function (r) { if (r[0]) old[r[0]] = r[1]; });
+  sh.clear();
+  var head = ['Goal', 'Target', 'Per', 'Deadline', 'Now', 'Progress', 'Notes'];
+  sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#7D1E2A').setFontColor('#F5F2F0');
+  var L = "'" + SOCIAL_TAB + "'!", wk = 'TODAY()-WEEKDAY(TODAY(),2)+1';
+  var rows = [];
+  REVIEW_GOALS.forEach(function (g) {
+    rows.push(['Google reviews', g[0], 'Total', new Date(g[1] + 'T12:00:00'), "='" + REVIEWS_TAB + "'!B1", '',
+      'Count updates itself when a review comes in.']);
+  });
+  WEEKLY_GOALS.forEach(function (g) {
+    rows.push([g[0], g[2], 'Week', '', '=COUNTIFS(' + L + 'B2:B,"' + g[1] + '",' + L + 'E2:E,TRUE,' + L + 'A2:A,">="&' + wk + ')', '', 'Mon–Sun. Tick Done on the Social Log tab.']);
+  });
+  rows.push(['YouTube videos', '', 'Month', '', '=COUNTIFS(' + L + 'B2:B,"YouTube",' + L + 'E2:E,TRUE,' + L + 'A2:A,">="&EOMONTH(TODAY(),-1)+1)', '', 'Set a target when the channel is ready.']);
+  rows.forEach(function (r, i) {
+    var key = r[0] + (r[2] === 'Total' ? ' ' + r[1] : '');
+    if (r[2] !== 'Total' && old.hasOwnProperty(r[0]) && old[r[0]] !== '') r[1] = old[r[0]];
+    var row = i + 2;
+    sh.getRange(row, 1, 1, 4).setValues([r.slice(0, 4)]);
+    sh.getRange(row, 5).setFormula(r[4]);
+    sh.getRange(row, 6).setFormula('=IF(OR(B' + row + '="",B' + row + '=0),"",MIN(E' + row + '/B' + row + ',1))');
+    sh.getRange(row, 7).setValue(r[6]);
+  });
+  var n = rows.length;
+  sh.getRange(2, 4, n, 1).setNumberFormat('mmm d, yyyy');
+  sh.getRange(2, 6, n, 1).setNumberFormat('0%');
+  sh.getRange(2, 2, n, 1).setBackground('#FFF6D5');
+  sh.getRange(n + 3, 1).setValue('Add your own goals below. Yellow = edit anytime.').setFontColor('#888080').setFontStyle('italic');
+  [230, 70, 70, 110, 70, 80, 320].forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
+  sh.setFrozenRows(1);
+  var prog = sh.getRange(2, 6, n, 1);
+  sh.setConditionalFormatRules([
+    SpreadsheetApp.newConditionalFormatRule().whenNumberGreaterThanOrEqualTo(1).setBackground('#D9EAD3').setRanges([prog]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenNumberLessThan(0.5).setBackground('#F4C7C3').setRanges([prog]).build()
+  ]);
+}
+
+/** Today's two tasks: [{channel, task, caption}]. */
+function socialTasks_(now, towns, quote) {
+  var day = Number(Utilities.formatDate(now, CONFIG.TIMEZONE, 'u')) - 1; // 0 = Mon
+  var doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5);
+  var month = now.getMonth() + 1, winter = month >= 11 || month <= 3;
+  var fill = function (s) {
+    return s.replace('{book}', CONFIG.BOOKING_URL).replace('{town}', towns[0] || 'the Main Line')
+      .replace('{towns}', towns.length ? towns.slice(0, 4).join(', ') : 'Wayne, Villanova and Malvern')
+      .replace('{quote}', quote || 'Best detail I\'ve ever had.').replace('{car}', 'car');
+  };
+  var ig = [IG_PLAN[day]].map(function (ch, k) {
+    var list = SOCIAL_IDEAS[ch];
+    var w = winter && (doy + k) % 3 === 0 ? SOCIAL_IDEAS.winter.filter(function (x) { return x[0] === ch; })[0] : null;
+    var pick = w ? [w[1], w[2]] : list[(doy + 3 * k) % list.length];
+    return { channel: ch, task: pick[0], caption: fill(pick[1]) };
+  });
+  return [{ channel: 'GBP Photo', task: GBP_REMINDER, caption: '' }].concat(ig);
+}
+
+/** Daily "Social & Google Updates" email. Logs today's tasks on the Social Log tab first. */
+function socialDigest() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), url = ss.getUrl(), now = new Date();
+  var log = ss.getSheetByName(SOCIAL_TAB);
+  if (!log) { setupSocial_(); log = ss.getSheetByName(SOCIAL_TAB); }
+  // Towns from the last 7 days of service, for location-rich captions.
+  var cs = getClientsSheet_(), cl = cs.getLastRow(), ci = function (h) { return CLIENT_HEADERS.indexOf(h); }, towns = [];
+  if (cl >= 2) cs.getRange(2, 1, cl - 1, CLIENT_HEADERS.length).getValues().forEach(function (r) {
+    var d = r[ci('Last Service')], t = String(r[ci('Town')] || '').trim();
+    if (d instanceof Date && now - d < 7 * 864e5 && t && towns.indexOf(cap_(t.toLowerCase())) < 0) towns.push(cap_(t.toLowerCase()));
+  });
+  var tasks = socialTasks_(now, towns, '');
+  var today = Utilities.formatDate(now, CONFIG.TIMEZONE, 'yyyy-MM-dd');
+  var last = log.getLastRow(), existing = last >= 2 ? log.getRange(2, 1, last - 1, 2).getValues() : [];
+  var rowFor = {};
+  existing.forEach(function (r, i) {
+    if (r[0] instanceof Date && Utilities.formatDate(r[0], CONFIG.TIMEZONE, 'yyyy-MM-dd') === today) rowFor[r[1]] = i + 2;
+  });
+  tasks.forEach(function (t) {
+    if (rowFor[t.channel]) return;
+    var r = log.getLastRow() + 1;
+    log.getRange(r, 1, 1, 4).setValues([[now, t.channel, t.task, t.caption]]);
+    log.getRange(r, 5).insertCheckboxes();
+    rowFor[t.channel] = r;
+  });
+
+  // Weekly progress from the Goals tab.
+  var goals = ss.getSheetByName(GOALS_TAB), prog = [];
+  if (goals && goals.getLastRow() > 1) goals.getRange(2, 1, goals.getLastRow() - 1, 5).getValues().forEach(function (g) {
+    if (g[2] === 'Week' && g[1] !== '' && g[1] > 0) prog.push({ goal: g[0], target: g[1], now: Number(g[4]) || 0 });
+  });
+
+  var F = 'font-family:Helvetica,Arial,sans-serif;';
+  var btn = function (href, label, solid) {
+    return '<a href="' + href + '" style="display:inline-block;' + (solid ? 'background:#7D1E2A;color:#F5F2F0;border:1px solid #7D1E2A;' : 'border:1px solid #C8C0BC;color:#1A0A0A;') +
+      'padding:8px 14px;margin:8px 6px 0 0;text-decoration:none;font-size:13px;font-weight:bold;">' + label + '</a>';
+  };
+  var cellLink = function (r) { return url.replace(/\/edit.*$/, '') + '/edit#gid=' + log.getSheetId() + '&range=E' + r; };
+  var label = { 'GBP Photo': 'GOOGLE BUSINESS PROFILE · PHOTO', 'IG Reel': 'INSTAGRAM · REEL IDEA', 'IG Story': 'INSTAGRAM · STORY IDEA' };
+  var open = { 'GBP': ['https://business.google.com/', 'Open Google Business'], 'IG': ['https://www.instagram.com/', 'Open Instagram'] };
+  var block = function (t) {
+    var o = open[t.channel.split(' ')[0]];
+    return '<tr><td style="padding:22px 0 4px;' + F + 'font-size:12px;letter-spacing:1px;color:#7D1E2A;font-weight:bold;border-bottom:2px solid #7D1E2A;">' + label[t.channel] + '</td></tr>' +
+      '<tr><td style="padding:10px 0;' + F + 'font-size:15px;color:#1A0A0A;line-height:1.5;"><b>' + esc_(t.task) + '</b><br>' +
+      (t.caption ? '<span style="color:#5C5050;font-size:13px;">Caption:</span><br><span style="font-style:italic;color:#1A0A0A;">' + esc_(t.caption) + '</span><br>' : '') +
+      btn(o[0], o[1]) + btn(cellLink(rowFor[t.channel]), 'Mark done', true) + '</td></tr>';
+  };
+  var bar = function (p) {
+    var pct = Math.min(1, p.now / p.target), done = p.now >= p.target;
+    return '<tr><td style="padding:6px 0;' + F + 'font-size:13px;color:#1A0A0A;">' + esc_(p.goal) + ': <b>' + p.now + ' of ' + p.target + '</b>' + (done ? ' ✓' : '') +
+      '<div style="background:#EDEAE8;height:6px;margin-top:3px;"><div style="background:' + (done ? '#3A7D44' : '#7D1E2A') + ';height:6px;width:' + Math.round(pct * 100) + '%;"></div></div></td></tr>';
+  };
+  var date = Utilities.formatDate(now, CONFIG.TIMEZONE, 'EEE, MMM d');
+  var short = { 'GBP Photo': 'GBP photo', 'IG Reel': 'IG reel', 'IG Story': 'IG story' };
+  var subject = 'Social & Google Updates – ' + date + ' · ' + tasks.map(function (t) { return short[t.channel]; }).join(' + ');
+  var html = '<table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">' +
+    '<tr><td style="' + F + 'font-size:18px;font-weight:bold;color:#1A0A0A;">Social &amp; Google &middot; ' + date + '</td></tr>' +
+    '<tr><td style="' + F + 'font-size:13px;color:#5C5050;padding-top:4px;">Two quick posts keep your profile active and your name in front of the Main Line.</td></tr>' +
+    tasks.map(block).join('') +
+    (prog.length ? '<tr><td style="padding:22px 0 4px;' + F + 'font-size:12px;letter-spacing:1px;color:#1A0A0A;font-weight:bold;border-bottom:2px solid #1A0A0A;">THIS WEEK</td></tr>' + prog.map(bar).join('') : '') +
+    '<tr><td style="padding-top:18px;">' + btn(url + '#gid=' + (goals || log).getSheetId(), 'Open Goals', true) + '</td></tr></table>';
+  var text = tasks.map(function (t) { return label[t.channel] + '\n' + t.task + (t.caption ? '\nCaption: ' + t.caption : ''); }).join('\n\n') +
+    '\n\n' + prog.map(function (p) { return p.goal + ': ' + p.now + ' of ' + p.target; }).join('\n') + '\n\n' + url;
+  MailApp.sendEmail({
+    to: CONFIG.ALERT_EMAILS || Session.getEffectiveUser().getEmail(),
+    subject: subject, body: text, htmlBody: html, name: CONFIG.BUSINESS_NAME + ' Social'
   });
 }
 
