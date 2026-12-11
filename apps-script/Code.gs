@@ -1147,10 +1147,16 @@ function processUrableFeed() {
     var cIdx = indexPeople_(cs, CLIENT_HEADERS.length, ci('Email'), ci('Phone'), ci('Name'));
     var lIdx = indexPeople_(leads, LEAD_HEADERS.length, li('Email'), li('Phone'), li('Name'));
 
+    var seenReviews = {};
+    rows.forEach(function (r) {
+      if (isReviewEvent_(r[fi('Event')]) && r[fi('Processed At')] && r[fi('Urable ID')]) seenReviews[r[fi('Urable ID')]] = true;
+    });
+
     todo.forEach(function (i) {
       var r = rows[i], out;
       try {
-        out = applyFeedRow_(r, fi, cs, leads, ci, li, cIdx, lIdx);
+        out = isReviewEvent_(r[fi('Event')]) ? applyReview_(r, fi, cs, ci, seenReviews)
+          : applyFeedRow_(r, fi, cs, leads, ci, li, cIdx, lIdx);
       } catch (err) {
         out = 'Error: ' + err.message;
         console.error('processUrableFeed row ' + (i + 2), err);
@@ -1187,6 +1193,59 @@ function matchPerson_(idx, email, phone, name) {
   if (p && idx.phone[p]) return idx.phone[p];
   if (!e && !p && name && idx.name[String(name).trim().toLowerCase()]) return idx.name[String(name).trim().toLowerCase()];
   return 0;
+}
+
+/* Google reviews arrive on the same feed (Event "Google Review", Name = reviewer, Urable ID = review ID). */
+function isReviewEvent_(ev) { return /review/i.test(String(ev || '')); }
+
+function nameTokens_(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z\s'-]/g, ' ').replace(/['-]/g, '')
+    .split(/\s+/).filter(function (t) { return t && !/^(mr|mrs|ms|miss|dr|jr|sr|ii|iii)$/.test(t); });
+}
+
+/**
+ * Finds the client who left a review. Full name first, then first name + last initial ("Kristen V."),
+ * then first name alone. Ties go to clients marked Asked; still tied = unmatched (jp decides).
+ * Returns { row } or { why }.
+ */
+function matchReviewer_(name, clients, ci) {
+  var t = nameTokens_(name);
+  if (!t.length || /^a google user$/i.test(String(name).trim())) return { why: 'anonymous reviewer' };
+  var first = t[0], last = t.length > 1 ? t[t.length - 1] : '';
+  var pick = function (test, needAsked) {
+    var hits = [];
+    clients.forEach(function (r, i) {
+      var c = nameTokens_(r[ci('Name')]);
+      if (c.length && test(c)) hits.push({ row: i + 2, asked: r[ci('Review')] === 'Asked', done: r[ci('Review')] === 'Reviewed' });
+    });
+    var open = hits.filter(function (h) { return !h.done; });
+    if (open.length) hits = open;
+    if (hits.length > 1) hits = hits.filter(function (h) { return h.asked; });
+    if (needAsked) hits = hits.filter(function (h) { return h.asked; });
+    return hits.length === 1 ? hits[0].row : 0;
+  };
+  var row = 0;
+  if (last && last.length > 1) row = pick(function (c) { return c[0] === first && c[c.length - 1] === last; });
+  if (!row && last) row = pick(function (c) { return c[0] === first && c.length > 1 && c[c.length - 1].charAt(0) === last.charAt(0); });
+  if (!row) row = pick(function (c) { return c[0] === first; }, true); // first name alone: only someone you asked
+  return row ? { row: row } : { why: 'no confident match' };
+}
+
+function applyReview_(r, fi, cs, ci, seen) {
+  var id = r[fi('Urable ID')];
+  if (id && seen[id]) return 'Duplicate review, skipped';
+  if (id) seen[id] = true;
+  var tab = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(REVIEWS_TAB), counted = '';
+  if (tab) {
+    var cur = tab.getRange('B1').getValue();
+    if (typeof cur === 'number') { tab.getRange('B1').setValue(cur + 1); counted = ' · count ' + (cur + 1); }
+  }
+  var last = cs.getLastRow();
+  var clients = last >= 2 ? cs.getRange(2, 1, last - 1, CLIENT_HEADERS.length).getValues() : [];
+  var m = matchReviewer_(r[fi('Name')], clients, ci);
+  if (!m.row) return 'Unmatched review (' + m.why + ')' + counted;
+  cs.getRange(m.row, ci('Review') + 1).setValue('Reviewed');
+  return 'Reviewed: ' + clients[m.row - 2][ci('Name')] + ' (client row ' + m.row + ')' + counted;
 }
 
 function normEmail_(e) { return String(e || '').trim().toLowerCase(); }
@@ -1362,6 +1421,14 @@ function setupReviews_() {
   sh.setFrozenRows(6);
   sh.getRange('A5').setValue('Haven\'t left a review yet, most recent service first. Mark them on the Clients tab, Review column.')
     .setFontColor('#888080').setFontStyle('italic');
+  var Fd = quoteTab_(CONFIG.FEED_TAB) + '!', fc = function (h) { var L = colLetter_(FEED_HEADERS.indexOf(h) + 1); return Fd + L + '2:' + L; };
+  sh.getRange('K5').setValue('Match these by hand: set the client to Reviewed on the Clients tab.').setFontColor('#888080').setFontStyle('italic');
+  sh.getRange('K6:N6').setValues([['Unmatched Google reviews (30 days)', 'Received', 'Stars', 'Comment']])
+    .setFontWeight('bold').setBackground('#1A0A0A').setFontColor('#F5F2F0');
+  sh.getRange('K7').setFormula('=IFERROR(SORT(FILTER({' + fc('Name') + ',' + fc('Received') + ',' + fc('Urable Status') + ',' + fc('Service') + '},' +
+    'REGEXMATCH(' + fc('Event') + ',"(?i)review"),LEFT(' + fc('Result') + ',9)="Unmatched",' + fc('Received') + '>=TODAY()-30),2,FALSE),"None")');
+  sh.getRange('L7:L').setNumberFormat('mmm d, yyyy');
+  sh.setColumnWidth(11, 220); sh.setColumnWidth(12, 110); sh.setColumnWidth(13, 70); sh.setColumnWidth(14, 280);
   sh.setConditionalFormatRules([SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$G7="Asked"')
     .setBackground('#EEEEEE').setRanges([sh.getRange('A7:I')]).build()]);
   installReviewTrigger_();
@@ -1427,7 +1494,14 @@ function reviewsDigest() {
   var rows = cl >= 2 ? cs.getRange(2, 1, cl - 1, CLIENT_HEADERS.length).getValues() : [];
   var q = reviewQueue_(rows, now);
   var reviewed = rows.filter(function (r) { return r[CLIENT_HEADERS.indexOf('Review')] === 'Reviewed'; }).length;
-  if (!q.fresh.length && !q.nudge.length) return;
+  // Reviews from the last day that couldn't be matched to a client.
+  var feed = ss.getSheetByName(CONFIG.FEED_TAB), unmatched = [];
+  var fi = function (h) { return FEED_HEADERS.indexOf(h); };
+  if (feed && feed.getLastRow() >= 2) feed.getRange(2, 1, feed.getLastRow() - 1, FEED_HEADERS.length).getValues().forEach(function (r) {
+    var at = r[fi('Processed At')];
+    if (isReviewEvent_(r[fi('Event')]) && /^Unmatched/.test(r[fi('Result')]) && at instanceof Date && now - at < 26 * 36e5) unmatched.push(r);
+  });
+  if (!q.fresh.length && !q.nudge.length && !unmatched.length) return;
 
   var F = 'font-family:Helvetica,Arial,sans-serif;';
   var fmt = function (d) { return d instanceof Date ? Utilities.formatDate(d, CONFIG.TIMEZONE, 'MMM d, yyyy') : ''; };
@@ -1463,6 +1537,12 @@ function reviewsDigest() {
   var fresh = q.fresh.slice(0, REVIEW_DAILY);
   var rows2 = note(goalLine) +
     (link ? '' : note('<b>Add your Google review link</b> in B2 of the Reviews tab so every text includes it.')) +
+    (unmatched.length ? section('NEW REVIEWS TO MATCH', unmatched.length) + unmatched.map(function (r) {
+      return '<tr><td style="padding:10px 0;border-bottom:1px solid #D6D0CE;' + F + 'font-size:14px;color:#1A0A0A;line-height:1.5;"><b>' +
+        esc_(r[fi('Name')]) + '</b>' + (r[fi('Urable Status')] ? ' &middot; ' + esc_(r[fi('Urable Status')]) : '') +
+        (r[fi('Service')] ? '<br><span style="color:#5C5050;font-style:italic;font-size:13px;">"' + esc_(truncate_(String(r[fi('Service')]), 160)) + '"</span>' : '') +
+        '<br><span style="color:#5C5050;font-size:13px;">Couldn\'t tell which client this is. Set them to Reviewed on the Clients tab.</span></td></tr>';
+    }).join('') : '') +
     (fresh.length ? section('ASK TODAY, MOST RECENT SERVICE FIRST', fresh.length) + fresh.map(function (c) { return line(c, false); }).join('') : '') +
     (q.nudge.length ? section('ONE REMINDER', q.nudge.length) + q.nudge.map(function (c) { return line(c, true); }).join('') : '') +
     note(q.fresh.length + ' clients haven\'t been asked yet' + (reviewed ? ' &middot; ' + reviewed + ' marked Reviewed' : '') +
