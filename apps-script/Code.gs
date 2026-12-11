@@ -510,6 +510,7 @@ function setupCRM() {
   setupTracker();
   setupClients_();
   setupFeed_();
+  setupReviews_();
   SpreadsheetApp.getActiveSpreadsheet().rename(CONFIG.SPREADSHEET_NAME);
   console.log('CRM ready.');
 }
@@ -672,8 +673,10 @@ function dailyDigest() {
   var head = [overdue.length ? overdue.length + ' overdue' : '', upcoming.length ? upcoming.length + ' due this week' : '',
     (fresh.length + due.length) ? plural(fresh.length + due.length, 'lead') : ''].filter(String);
   if (!head.length) head.push(plural(checkin.length, 'check-in'));
+  var dateLabel = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'EEE, MMM d');
   var html = '<table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">' +
-    '<tr><td style="' + F + 'font-size:18px;font-weight:bold;color:#1A0A0A;padding-bottom:4px;">Today: ' + head.join(' &middot; ') + '</td></tr>' +
+    '<tr><td style="' + F + 'font-size:18px;font-weight:bold;color:#1A0A0A;padding-bottom:4px;">Follow-Ups &middot; ' + dateLabel + '</td></tr>' +
+    '<tr><td style="' + F + 'font-size:14px;color:#5C5050;padding-bottom:4px;">' + head.join(' &middot; ') + '</td></tr>' +
     rows +
     '<tr><td style="padding-top:18px;"><a href="' + url + '" style="display:inline-block;background:#7D1E2A;color:#F5F2F0;padding:12px 22px;text-decoration:none;' + F + 'font-weight:bold;font-size:14px;">Open CRM</a></td></tr></table>';
 
@@ -688,8 +691,8 @@ function dailyDigest() {
   ).join('\n') + '\n\n' + url;
   MailApp.sendEmail({
     to: CONFIG.ALERT_EMAILS || Session.getEffectiveUser().getEmail(),
-    subject: 'Today: ' + head.join(', '),
-    body: text, htmlBody: html, name: CONFIG.BUSINESS_NAME + ' CRM'
+    subject: 'Follow-Ups – ' + dateLabel + ' · ' + head.join(', '),
+    body: text, htmlBody: html, name: CONFIG.BUSINESS_NAME + ' Follow-Ups'
   });
 }
 
@@ -736,7 +739,8 @@ function quoteTab_(name) { return "'" + name.replace(/'/g, "''") + "'"; }
 
 var CLIENT_HEADERS = [
   'Name', 'Phone', 'Email', 'Vehicle', 'Town', 'Cadence', 'Last Service', 'Last Package',
-  'Next Due', 'Flag', 'Status', 'Last Reached Out', 'Notes', 'Client Since', 'Lead ID', 'Client ID'
+  'Next Due', 'Flag', 'Status', 'Last Reached Out', 'Notes', 'Client Since', 'Lead ID', 'Client ID',
+  'Review', 'Review Asked'
 ];
 var CADENCE_DAYS = [['Weekly', 7], ['Bi-weekly', 14], ['Monthly', 30], ['Every 6 weeks', 42],
   ['Quarterly', 91], ['Seasonal', 182], ['Yearly', 365], ['One-time', '']];
@@ -863,6 +867,7 @@ function onClientEdit_(e) {
     if (!row[c('Client ID') - 1]) sh.getRange(r, c('Client ID')).setValue(newClientId_());
     if (!row[c('Status') - 1]) sh.getRange(r, c('Status')).setValue('Active');
     if (!row[c('Client Since') - 1]) sh.getRange(r, c('Client Since')).setValue(new Date());
+    if (row[c('Review') - 1] === 'Asked' && !row[c('Review Asked') - 1]) sh.getRange(r, c('Review Asked')).setValue(new Date());
   }
 }
 
@@ -937,6 +942,7 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('CRM')
     .addItem('Import clients from the Import tab', 'importClients')
     .addItem('Send the 8 AM email now', 'dailyDigest')
+    .addItem('Send the Reviews email now', 'reviewsDigest')
     .addItem('Process the Urable feed now', 'processUrableFeed')
     .addToUi();
 }
@@ -1303,6 +1309,177 @@ function matchPackage_(svc) {
   if (s.indexOf('express') > -1) return 'Express Detail';
   if (/maint|wash/.test(s)) return 'Maintenance Wash';
   return '';
+}
+
+/* ───────────────────────── GOOGLE REVIEWS ─────────────────────────
+ * Goal: 100 Google reviews by Dec 31, 2027 and 200 by Dec 31, 2028.
+ * Reviews tab: type the current Google review count in B1 and your review link in B2.
+ *   Below that, a live list of every client who hasn't left a review, most recent service first.
+ * Clients tab, Review column: Asked / Reviewed / Won't review. Picking "Asked" stamps Review Asked.
+ * Daily email "Reviews – <date>": goal pace plus the next clients to ask, with a one-tap Text.
+ */
+var REVIEW_GOALS = [[100, '2027-12-31'], [200, '2028-12-31']];
+var REVIEW_STATUS = ['Asked', 'Reviewed', "Won't review"];
+var REVIEW_DAILY = 10;      // fresh asks per email
+var REVIEW_NUDGE_DAYS = 14; // one reminder this long after asking
+var REVIEWS_TAB = 'Reviews';
+
+function setupReviews_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var cs = getClientsSheet_(), max = cs.getMaxRows();
+  var col = function (h) { return CLIENT_HEADERS.indexOf(h) + 1; };
+  cs.getRange(2, col('Review'), max - 1, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(REVIEW_STATUS, true).setAllowInvalid(false).build());
+  cs.getRange(2, col('Review Asked'), max - 1, 1).setNumberFormat('mmm d, yyyy')
+    .setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false).build());
+  cs.getRange(1, col('Review')).setNote('Asked / Reviewed / Won\'t review. Picking Asked stamps Review Asked with today.');
+  cs.setColumnWidth(col('Review'), 110); cs.setColumnWidth(col('Review Asked'), 110);
+
+  var sh = ss.getSheetByName(REVIEWS_TAB) || ss.insertSheet(REVIEWS_TAB, 1);
+  var keep = sh.getRange('B1:B2').getValues(); // count and link survive a re-run
+  sh.clear(); sh.clearConditionalFormatRules();
+  sh.getProtections(SpreadsheetApp.ProtectionType.SHEET).forEach(function (p) { p.remove(); });
+  var C = quoteTab_(CONFIG.CLIENTS_TAB) + '!';
+  var r = function (h) { var L = colLetter_(col(h)); return C + L + '2:' + L; };
+  sh.getRange('A1:A2').setValues([['Google reviews now'], ['Review link']]).setFontWeight('bold');
+  sh.getRange('B1:B2').setValues(keep).setBackground('#FFF6D5');
+  sh.getRange('C1').setValue('← update this number when you check Google').setFontColor('#888080').setFontStyle('italic');
+  sh.getRange('C2').setValue('← paste your "Get more reviews" link from Google Business Profile').setFontColor('#888080').setFontStyle('italic');
+  REVIEW_GOALS.forEach(function (g, i) {
+    var row = 3 + i, end = 'DATE(' + g[1].replace(/-/g, ',').replace(/,0/g, ',') + ')';
+    sh.getRange(row, 1).setValue('Goal ' + g[0] + ' by ' + Utilities.formatDate(new Date(g[1] + 'T12:00:00'), CONFIG.TIMEZONE, 'MMM d, yyyy')).setFontWeight('bold');
+    sh.getRange(row, 2).setFormula('=IF(B1="","",TEXT(MIN(B1/' + g[0] + ',1),"0%"))');
+    sh.getRange(row, 3).setFormula('=IF(B1="","",IF(B1>=' + g[0] + ',"Hit it",' +
+      '"Need "&(' + g[0] + '-B1)&" more · "&TEXT((' + g[0] + '-B1)/MAX(1,(' + end + '-TODAY())/30.44),"0.0")&" a month"))');
+  });
+  var show = ['Name', 'Phone', 'Email', 'Vehicle', 'Last Service', 'Last Package', 'Review', 'Review Asked', 'Town'];
+  sh.getRange(6, 1, 1, show.length).setValues([show]).setFontWeight('bold').setBackground('#7D1E2A').setFontColor('#F5F2F0');
+  sh.getRange('A7').setFormula('=IFERROR(SORT(FILTER({' + show.map(r).join(',') + '},' +
+    r('Name') + '<>"",' + r('Review') + '<>"Reviewed",' + r('Review') + '<>"Won\'t review",' + r('Status') + '<>"Lost"),5,FALSE),"Everyone has left a review.")');
+  sh.getRange('E7:E').setNumberFormat('mmm d, yyyy'); sh.getRange('H7:H').setNumberFormat('mmm d, yyyy');
+  [150, 120, 200, 160, 110, 150, 100, 110, 120].forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
+  sh.setColumnWidth(3, 200);
+  sh.setFrozenRows(6);
+  sh.getRange('A5').setValue('Haven\'t left a review yet, most recent service first. Mark them on the Clients tab, Review column.')
+    .setFontColor('#888080').setFontStyle('italic');
+  sh.setConditionalFormatRules([SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$G7="Asked"')
+    .setBackground('#EEEEEE').setRanges([sh.getRange('A7:I')]).build()]);
+  installReviewTrigger_();
+}
+
+function installReviewTrigger_() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'reviewsDigest') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('reviewsDigest').timeBased().atHour(CONFIG.DIGEST_HOUR).nearMinute(15).everyDays(1)
+    .inTimezone(CONFIG.TIMEZONE).create();
+}
+
+/** Pace toward the current goal: { goal, by, need, perMonth } or null when every goal is hit. */
+function reviewPace_(count, now) {
+  for (var i = 0; i < REVIEW_GOALS.length; i++) {
+    var g = REVIEW_GOALS[i], end = new Date(g[1] + 'T23:59:59');
+    if (count >= g[0] || end < now) continue;
+    var months = Math.max(1, (end - now) / (30.44 * 864e5));
+    return { goal: g[0], by: end, need: g[0] - count, perMonth: Math.ceil((g[0] - count) / months * 10) / 10 };
+  }
+  return null;
+}
+
+/** Clients to ask, newest service first: { fresh: never asked, nudge: asked 14+ days ago, no review }. */
+function reviewQueue_(rows, now) {
+  var ci = function (h) { return CLIENT_HEADERS.indexOf(h); };
+  var fresh = [], nudge = [];
+  rows.forEach(function (r, i) {
+    if (!r[ci('Name')] || r[ci('Status')] === 'Lost') return;
+    var st = r[ci('Review')], asked = r[ci('Review Asked')];
+    var c = { name: r[ci('Name')], phone: r[ci('Phone')], email: r[ci('Email')], vehicle: r[ci('Vehicle')],
+      last: r[ci('Last Service')], pkg: r[ci('Last Package')], asked: asked, row: i + 2 };
+    if (!st) fresh.push(c);
+    else if (st === 'Asked' && asked instanceof Date && (now - asked) / 864e5 >= REVIEW_NUDGE_DAYS &&
+      (now - asked) / 864e5 < REVIEW_NUDGE_DAYS * 2) nudge.push(c);
+  });
+  var recent = function (a, b) {
+    var x = a.last instanceof Date ? a.last.getTime() : 0, y = b.last instanceof Date ? b.last.getTime() : 0;
+    return y - x;
+  };
+  return { fresh: fresh.sort(recent), nudge: nudge.sort(recent) };
+}
+
+function reviewMessage_(c, link, nudge) {
+  var first = greetName_(c.name);
+  var cars = String(c.vehicle || '').split(/\s*(?:,|&|\/|\band\b)\s*/i)
+    .filter(function (v) { return v && !/don'?t know|unknown|^n\/?a$|^tbd$/i.test(v); });
+  var car = cars.length > 1 ? 'your vehicles' : cars.length ? 'your ' + cars[0] : 'your vehicle';
+  var tail = link ? ' ' + link : ' Search "Olympia Detailing" on Google.';
+  if (nudge) return 'Hi ' + first + ', Olympia Detailing here. If you have 30 seconds, a Google review would mean a lot to our team.' + tail;
+  return 'Hi ' + first + ', Olympia Detailing here. Thank you for trusting us with ' + car +
+    '. If we earned 5 stars, a quick Google review helps other Main Line drivers find us.' + tail;
+}
+
+/** Daily "Reviews" email: goal pace, then who to ask today. Sends nothing when nobody is left to ask. */
+function reviewsDigest() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), url = ss.getUrl();
+  var tab = ss.getSheetByName(REVIEWS_TAB);
+  var count = tab ? Number(tab.getRange('B1').getValue()) || 0 : 0;
+  var link = tab ? String(tab.getRange('B2').getValue() || '').trim() : '';
+  var cs = getClientsSheet_(), cl = cs.getLastRow(), now = new Date();
+  var rows = cl >= 2 ? cs.getRange(2, 1, cl - 1, CLIENT_HEADERS.length).getValues() : [];
+  var q = reviewQueue_(rows, now);
+  var reviewed = rows.filter(function (r) { return r[CLIENT_HEADERS.indexOf('Review')] === 'Reviewed'; }).length;
+  if (!q.fresh.length && !q.nudge.length) return;
+
+  var F = 'font-family:Helvetica,Arial,sans-serif;';
+  var fmt = function (d) { return d instanceof Date ? Utilities.formatDate(d, CONFIG.TIMEZONE, 'MMM d, yyyy') : ''; };
+  var tel10 = function (p) { return String(p || '').replace(/\D/g, '').slice(-10); };
+  var btn = function (href, label) {
+    return '<a href="' + href + '" style="display:inline-block;border:1px solid #C8C0BC;color:#1A0A0A;padding:6px 12px;margin:6px 6px 0 0;text-decoration:none;font-size:13px;font-weight:bold;">' + label + '</a>';
+  };
+  var section = function (title, n) {
+    return '<tr><td style="padding:22px 0 4px;' + F + 'font-size:12px;letter-spacing:1px;color:#7D1E2A;font-weight:bold;border-bottom:2px solid #7D1E2A;">' + title + ' (' + n + ')</td></tr>';
+  };
+  var note = function (s) { return '<tr><td style="padding:10px 0;' + F + 'font-size:13px;color:#5C5050;">' + s + '</td></tr>'; };
+  var cell = function (c) {
+    return url.replace(/\/edit.*$/, '') + '/edit#gid=' + cs.getSheetId() + '&range=' + colLetter_(CLIENT_HEADERS.indexOf('Review') + 1) + c.row;
+  };
+  var line = function (c, nudge) {
+    var t = tel10(c.phone), msg = reviewMessage_(c, link, nudge);
+    var when = nudge ? 'Asked ' + fmt(c.asked) + ', no review yet' :
+      (c.last instanceof Date ? 'Last service ' + fmt(c.last) + (c.pkg ? ' &middot; ' + esc_(c.pkg) : '') : 'No service date on file');
+    return '<tr><td style="padding:10px 0;border-bottom:1px solid #D6D0CE;' + F + 'font-size:14px;color:#1A0A0A;line-height:1.5;">' +
+      '<b>' + esc_(c.name) + '</b>' + (c.vehicle ? ' &middot; ' + esc_(c.vehicle) : '') + '<br>' +
+      '<span style="color:#5C5050;font-size:13px;">' + when + '</span><br>' +
+      '<span style="color:#5C5050;font-style:italic;font-size:13px;">"' + esc_(msg) + '"</span><br>' +
+      (t ? btn('sms:+1' + t + '?&body=' + encodeURIComponent(msg), 'Text') : '') +
+      (c.email ? btn('mailto:' + esc_(c.email) + '?subject=' + encodeURIComponent('Thank you from Olympia Detailing') +
+        '&body=' + encodeURIComponent(msg + '\n\nThe Olympia Detailing Team\n' + CONFIG.PHONE_DISPLAY), 'Email') : '') +
+      btn(cell(c), nudge ? 'Mark reviewed' : 'Mark asked') + '</td></tr>';
+  };
+
+  var pace = reviewPace_(count, now);
+  var goalLine = !count ? '<b>Add your current Google review count</b> in B1 of the Reviews tab to track the 100 and 200 goals.' :
+    pace ? '<b>' + count + ' of ' + pace.goal + ' Google reviews.</b> ' + pace.need + ' to go by ' + fmt(pace.by) +
+      ', about ' + pace.perMonth + ' a month.' : '<b>' + count + ' Google reviews.</b> Every goal hit.';
+  var fresh = q.fresh.slice(0, REVIEW_DAILY);
+  var rows2 = note(goalLine) +
+    (link ? '' : note('<b>Add your Google review link</b> in B2 of the Reviews tab so every text includes it.')) +
+    (fresh.length ? section('ASK TODAY, MOST RECENT SERVICE FIRST', fresh.length) + fresh.map(function (c) { return line(c, false); }).join('') : '') +
+    (q.nudge.length ? section('ONE REMINDER', q.nudge.length) + q.nudge.map(function (c) { return line(c, true); }).join('') : '') +
+    note(q.fresh.length + ' clients haven\'t been asked yet' + (reviewed ? ' &middot; ' + reviewed + ' marked Reviewed' : '') +
+      '. Full list, newest service first, on the <a href="' + url + '#gid=' + (tab || cs).getSheetId() + '" style="color:#7D1E2A;">Reviews tab</a>.');
+  var date = Utilities.formatDate(now, CONFIG.TIMEZONE, 'EEE, MMM d');
+  var subject = 'Reviews – ' + date + (count ? ' · ' + count + (pace ? '/' + pace.goal : '') : '') + ' · ' + (fresh.length + q.nudge.length) + ' to ask';
+  var html = '<table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">' +
+    '<tr><td style="' + F + 'font-size:18px;font-weight:bold;color:#1A0A0A;padding-bottom:4px;">Reviews &middot; ' + date + '</td></tr>' + rows2 +
+    '<tr><td style="padding-top:18px;"><a href="' + url + '#gid=' + (tab || cs).getSheetId() + '" style="display:inline-block;background:#7D1E2A;color:#F5F2F0;padding:12px 22px;text-decoration:none;' + F + 'font-weight:bold;font-size:14px;">Open Reviews tab</a></td></tr></table>';
+  var text = [goalLine.replace(/<[^>]+>/g, '')].concat(
+    fresh.map(function (c) { return 'ASK: ' + c.name + ' ' + (c.phone || '') + '\n  "' + reviewMessage_(c, link, false) + '"'; }),
+    q.nudge.map(function (c) { return 'REMINDER: ' + c.name + ' ' + (c.phone || '') + '\n  "' + reviewMessage_(c, link, true) + '"'; })
+  ).join('\n') + '\n\n' + url;
+  MailApp.sendEmail({
+    to: CONFIG.ALERT_EMAILS || Session.getEffectiveUser().getEmail(),
+    subject: subject, body: text, htmlBody: html, name: CONFIG.BUSINESS_NAME + ' Reviews'
+  });
 }
 
 /* ───────────────────────── HELPERS ───────────────────────── */
