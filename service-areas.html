@@ -41,7 +41,7 @@
   "description": "Professional mobile auto detailing, System X ceramic coating installation, and paint correction serving Wayne, PA and the Greater Philadelphia Main Line area. Owner-operated by James Pratt with 5+ years serving Chester, Delaware, and Montgomery Counties.",
   "url": "https://www.olympiadetailing.com",
   "telephone": "+16106089501",
-  "email": "olympiadetailing@gmail.com",
+  "email": "support@olympiadetailing.com",
   "founder": {
     "@type": "Person",
     "name": "James Pratt"
@@ -103,35 +103,35 @@
       "@type": "Review",
       "author": {"@type": "Person", "name": "Joe D."},
       "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"},
-      "datePublished": "2024-11-01",
+      "datePublished": "2025-11-01",
       "reviewBody": "I had 2 cars fully detailed and ceramic coated, and the difference is wild. The paint looks deeper and glossier than it did the day I bought it, and the coating is smooth enough that water just slides right off. James was very detailed in his process and communicated every step of the way. He uses quality products and is very meticulous."
     },
     {
       "@type": "Review",
       "author": {"@type": "Person", "name": "Erika V."},
       "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"},
-      "datePublished": "2024-12-01",
+      "datePublished": "2025-12-01",
       "reviewBody": "James did an incredible job! The interior of my car looks brand new again. Amazing attention to detail. Highly recommend!"
     },
     {
       "@type": "Review",
       "author": {"@type": "Person", "name": "Alexa D."},
       "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"},
-      "datePublished": "2024-06-01",
+      "datePublished": "2025-06-01",
       "reviewBody": "Olympia Detailing did an outstanding job with my vehicle! The scratches were completely gone! Everything from the tire shine to the cleaning of the seats was outstanding. Prices are reasonable and they make any car look and feel brand new. They definitely have a loyal customer for life."
     },
     {
       "@type": "Review",
       "author": {"@type": "Person", "name": "Nicia C."},
       "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"},
-      "datePublished": "2023-01-01",
+      "datePublished": "2024-01-01",
       "reviewBody": "James did an awesome job on my Buick after our dog went to the bathroom in the backseat. James went above and beyond and all the stains were gone."
     },
     {
       "@type": "Review",
       "author": {"@type": "Person", "name": "Nancy K."},
       "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"},
-      "datePublished": "2024-06-01",
+      "datePublished": "2025-06-01",
       "reviewBody": "James did an amazing job! He made my 8 year old car look so new that I had trouble finding it in the parking lot. His attention to detail is impeccable. I had had a mouse invasion and the interior is as clean as a whistle. I highly recommend him!"
     }
   ]
@@ -677,12 +677,56 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
   .cert-row{flex-direction:column;}
 }
 </style>
+<!-- OD-A11Y:CSS (accessibility fixes, shared across pages) -->
+<style id="od-a11y-css">
+/* Contrast: body grays on light backgrounds (WCAG 1.4.3, 4.5:1) */
+:root{--light-text:#595959;}
+.compare-table td.bad{color:#595959;}
+.check-no{color:#767676;}
+/* Contrast: burgundy text on dark backgrounds uses a lighter tint (6:1 on near-black) */
+.hero,.city-hero-video,.trust-bar,footer,.video-placeholder{--gold:#C97A85;--gold-light:#D98C96;}
+.hero .btn-primary,.city-hero-video .btn-primary,footer .btn-primary,.video-placeholder .play-btn{background:#722F37;}
+.hero .btn-primary:hover,.city-hero-video .btn-primary:hover,footer .btn-primary:hover{background:#8B3A44;}
+.trust-dot{background:rgba(201,122,133,0.6);}
+.footer-copy,.footer-cities-title,.footer-cities-links a{color:#9a8080;}
+.footer-copy a{color:#9a8080!important;}
+footer [style*="color:#776060"]{color:#9a8080!important;}
+/* Real links that used to be clickable divs/spans */
+a.nav-logo{text-decoration:none;}
+a.svc-card,a.article-related-card{display:block;color:inherit;text-decoration:none;}
+.strip a{font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#fff;text-decoration:none;transition:opacity 0.2s;}
+.strip a:hover{opacity:0.7;}
+/* Visible keyboard focus */
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #C97A85;outline-offset:2px;}
+/* Video pause/play control (WCAG 2.2.2) */
+.video-toggle{position:absolute;right:1rem;bottom:1rem;z-index:5;display:inline-flex;align-items:center;gap:0.4rem;background:rgba(10,5,5,0.75);color:#fff;border:1px solid rgba(255,255,255,0.45);border-radius:2px;padding:0.45rem 0.8rem;font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;}
+.video-toggle:hover{background:rgba(10,5,5,0.95);}
+.video-toggle svg{width:14px;height:14px;fill:currentColor;}
+.hero .video-toggle,.city-hero-video .video-toggle{top:1.25rem;bottom:auto;}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
+/* Skip link (WCAG 2.4.1) */
+.skip-link{position:absolute;left:0.75rem;top:-100px;z-index:2000;background:#1a0a0c;color:#fff;padding:0.7rem 1.1rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border-radius:2px;}
+.skip-link:focus{top:0.75rem;}
+main[tabindex="-1"]:focus{outline:none;}
+/* Form consent lines */
+.form-consent{font-size:0.75rem;color:#595959;line-height:1.55;margin:0;}
+.form-consent a{color:var(--gold);font-weight:600;}
+/* Respect the "reduce motion" setting */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;}
+  .trust-items{animation:none!important;}
+  .reveal,.reveal-left,.reveal-right,.reveal-scale{opacity:1!important;transform:none!important;}
+}
+</style>
+<!-- /OD-A11Y:CSS -->
 </head>
 <body>
+<a href="#page-areas" class="skip-link">Skip to content</a>
 
 <!-- ═══ NAV ═══ -->
 <nav>
-  <div class="nav-logo" data-nosnippet onclick="location.href='/'" role="banner" aria-label="Olympia Detailing Home">OLYMPIA <span>DETAILING</span></div>
+  <a class="nav-logo" data-nosnippet href="/" aria-label="Olympia Detailing home">OLYMPIA <span>DETAILING</span></a>
   <ul class="nav-links" data-nosnippet role="navigation" aria-label="Main Navigation">
     
     <li><a href="/mobile-detailing-main-line-pa.html" id="nav-detailing">Detailing</a></li>
@@ -694,7 +738,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <li><a href="/contact.html" id="nav-contact">Contact</a></li>
     <li><a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" rel="noopener" id="nav-booking" class="nav-cta">Book Now</a></li>
   </ul>
-  <button class="hamburger" onclick="toggleMenu()" aria-label="Open Menu">
+  <button class="hamburger" onclick="toggleMenu()" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu">
     <span></span><span></span><span></span>
   </button>
 </nav>
@@ -705,30 +749,26 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <!-- Set 1 -->
     <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4H4a2 2 0 000 4c0 2.5 2 4.5 3 5"/><path d="M17 4h3a2 2 0 010 4c0 2.5-2 4.5-3 5"/><path d="M7 4h10v7a5 5 0 01-10 0V4z"/></svg><span>System X</span>&nbsp;Certified Installer</div>
     <div class="trust-dot"></div>
-    <div class="trust-item"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>81 Five-Star Google Reviews</span>&nbsp;Rated</div>
+    <div class="trust-item"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>5.0 on Google</span>&nbsp;Reviews</div>
     <div class="trust-dot"></div>
     <div class="trust-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>5+ Years</span>&nbsp;Serving the Main Line</div>
     <div class="trust-dot"></div>
     <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span>100% Mobile</span>&nbsp;· We Come to You</div>
     <div class="trust-dot"></div>
-    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Lifetime Warranty</span>&nbsp;Available</div>
-    <div class="trust-dot"></div>
-    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 19.34A1 1 0 004.7 21C8 20 12 19 15 16c2-2 3-5 2-8z"/><path d="M3.82 19.34L8 14"/></svg><span>Eco-Friendly</span>&nbsp;Products</div>
+    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Up to Lifetime</span>&nbsp;Paint Warranty (Elite)</div>
     <div class="trust-dot"></div>
     <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>Wayne, PA</span>&nbsp;Owner-Operated</div>
     <div class="trust-dot"></div>
     <!-- Set 2 (duplicate for seamless loop) -->
     <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4H4a2 2 0 000 4c0 2.5 2 4.5 3 5"/><path d="M17 4h3a2 2 0 010 4c0 2.5-2 4.5-3 5"/><path d="M7 4h10v7a5 5 0 01-10 0V4z"/></svg><span>System X</span>&nbsp;Certified Installer</div>
     <div class="trust-dot"></div>
-    <div class="trust-item"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>81 Five-Star Google Reviews</span>&nbsp;Rated</div>
+    <div class="trust-item"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>5.0 on Google</span>&nbsp;Reviews</div>
     <div class="trust-dot"></div>
     <div class="trust-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>5+ Years</span>&nbsp;Serving the Main Line</div>
     <div class="trust-dot"></div>
     <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span>100% Mobile</span>&nbsp;· We Come to You</div>
     <div class="trust-dot"></div>
-    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Lifetime Warranty</span>&nbsp;Available</div>
-    <div class="trust-dot"></div>
-    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 19.34A1 1 0 004.7 21C8 20 12 19 15 16c2-2 3-5 2-8z"/><path d="M3.82 19.34L8 14"/></svg><span>Eco-Friendly</span>&nbsp;Products</div>
+    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Up to Lifetime</span>&nbsp;Paint Warranty (Elite)</div>
     <div class="trust-dot"></div>
     <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>Wayne, PA</span>&nbsp;Owner-Operated</div>
     <div class="trust-dot"></div>
@@ -751,7 +791,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
 <!-- ═══════════════════════════════════════════════
      HOME PAGE
 ═══════════════════════════════════════════════ -->
-<main class="page active" id="page-areas">
+<main class="page active" id="page-areas" tabindex="-1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -854,7 +894,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
         <p class="footer-tagline">Wayne, PA's trusted mobile auto detailing, ceramic coating, and paint correction specialists. Owner-operated by James Pratt. Serving the Main Line and Greater Philadelphia since 2019.</p>
         <div class="footer-contact">
           <a href="tel:+16106089501" aria-label="Call Olympia Detailing">(610) 608-9501</a>
-          <a href="mailto:olympiadetailing@gmail.com">olympiadetailing@gmail.com</a>
+          <a href="mailto:support@olympiadetailing.com">support@olympiadetailing.com</a>
           <a href="https://www.olympiadetailing.com" target="_blank" rel="noopener">olympiadetailing.com</a>
           <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" rel="noopener" style="color:var(--gold);font-weight:600;">Book Online →</a>
         </div>
@@ -898,6 +938,8 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
           <li><a href="/sms-signup.html">Text Sign-Up</a></li>
           <li><a href="/privacy-policy.html">Privacy Policy</a></li>
           <li><a href="/terms.html">Terms &amp; Conditions</a></li>
+          <li><a href="/coating-warranty.html">Coating Warranty</a></li>
+          <li><a href="/accessibility.html">Accessibility</a></li>
         </ul>
       </div>
       <div>
@@ -947,7 +989,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
         <p class="footer-tagline">Wayne, PA's trusted mobile auto detailing, ceramic coating, and paint correction specialists. Owner-operated by James Pratt. Serving the Main Line and Greater Philadelphia since 2019.</p>
         <div class="footer-contact">
           <a href="tel:+16106089501" aria-label="Call Olympia Detailing">(610) 608-9501</a>
-          <a href="mailto:olympiadetailing@gmail.com">olympiadetailing@gmail.com</a>
+          <a href="mailto:support@olympiadetailing.com">support@olympiadetailing.com</a>
           <a href="https://www.olympiadetailing.com" target="_blank" rel="noopener">olympiadetailing.com</a>
           <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" rel="noopener" style="color:var(--gold);font-weight:600;">Book Online →</a>
         </div>
@@ -991,6 +1033,8 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
           <li><a href="/sms-signup.html">Text Sign-Up</a></li>
           <li><a href="/privacy-policy.html">Privacy Policy</a></li>
           <li><a href="/terms.html">Terms &amp; Conditions</a></li>
+          <li><a href="/coating-warranty.html">Coating Warranty</a></li>
+          <li><a href="/accessibility.html">Accessibility</a></li>
         </ul>
       </div>
       <div>
@@ -1058,19 +1102,22 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
         <h2 class="popup-title" id="popupTitle">GET <span>10% OFF</span><br>YOUR FIRST DETAIL</h2>
         <p class="popup-desc">Enter your details and we'll send you a discount code for 10% off any detailing package. Mobile service at your door across the Main Line.</p>
         <div style="margin-bottom:0.8rem;">
-          <input type="text" id="popupName" placeholder="Your full name" autocomplete="name"
+          <label for="popupName" class="sr-only">Full name</label>
+          <input type="text" id="popupName" placeholder="Your full name" autocomplete="name" aria-describedby="popupNameError"
             style="width:100%;border:1px solid var(--border);border-radius:2px;padding:0.75rem 1rem;font-size:0.9rem;font-family:'Barlow',sans-serif;outline:none;transition:border-color 0.2s;"
             onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'"
             onkeydown="if(event.key==='Enter')document.getElementById('popupEmail').focus()">
-          <div id="popupNameError" style="color:#c0392b;font-size:0.78rem;margin-top:0.4rem;display:none;">Please enter your full name.</div>
+          <div id="popupNameError" role="alert" style="color:#c0392b;font-size:0.78rem;margin-top:0.4rem;display:none;">Please enter your full name.</div>
         </div>
-        <div style="margin-bottom:1rem;">
-          <input type="email" id="popupEmail" placeholder="Your email address" autocomplete="email"
+        <div style="margin-bottom:0.6rem;">
+          <label for="popupEmail" class="sr-only">Email address</label>
+          <input type="email" id="popupEmail" placeholder="Your email address" autocomplete="email" aria-describedby="popupEmailError popupEmailConsent"
             style="width:100%;border:1px solid var(--border);border-radius:2px;padding:0.75rem 1rem;font-size:0.9rem;font-family:'Barlow',sans-serif;outline:none;transition:border-color 0.2s;"
             onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'"
             onkeydown="if(event.key==='Enter')popupNextStep1()">
-          <div id="popupEmailError" style="color:#c0392b;font-size:0.78rem;margin-top:0.4rem;display:none;">Please enter a valid email address.</div>
+          <div id="popupEmailError" role="alert" style="color:#c0392b;font-size:0.78rem;margin-top:0.4rem;display:none;">Please enter a valid email address.</div>
         </div>
+        <p class="popup-consent" id="popupEmailConsent">By continuing, you agree to receive emails from Olympia Detailing. Unsubscribe anytime.</p>
         <button class="btn-primary" onclick="popupNextStep1()" style="width:100%;text-align:center;">Continue →</button>
         <div class="popup-footer">
           <button class="popup-dismiss" onclick="closePopup()">No thanks, I'll pay full price</button>
@@ -1081,15 +1128,21 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
       <div id="popupStep2" style="display:none;">
         <div class="popup-eyebrow">One More Step</div>
         <h2 class="popup-title">ALMOST <span>THERE</span></h2>
-        <p class="popup-desc">Enter your phone number so our team can follow up with your booking. We'll text you a reminder when your code is ready to use.</p>
+        <p class="popup-desc">Enter your phone number so our team can follow up with your booking. Want your code by text too? Check the box below.</p>
         <div style="margin-bottom:1rem;">
-          <input type="tel" id="popupPhone" placeholder="(610) 000-0000" autocomplete="tel"
+          <label for="popupPhone" class="sr-only">Phone number</label>
+          <input type="tel" id="popupPhone" placeholder="(610) 000-0000" autocomplete="tel" aria-describedby="popupPhoneError"
             style="width:100%;border:1px solid var(--border);border-radius:2px;padding:0.75rem 1rem;font-size:0.9rem;font-family:'Barlow',sans-serif;outline:none;transition:border-color 0.2s;"
             onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'"
             onkeydown="if(event.key==='Enter')popupSubmit()">
           <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"><label>Leave this field empty<input type="text" id="popupWebsite" name="website" tabindex="-1" autocomplete="off"></label></div>
-          <div id="popupPhoneError" style="color:#c0392b;font-size:0.78rem;margin-top:0.4rem;display:none;">Please enter a valid phone number.</div>
+          <div id="popupPhoneError" role="alert" style="color:#c0392b;font-size:0.78rem;margin-top:0.4rem;display:none;">Please enter a valid phone number.</div>
         </div>
+        <div class="popup-sms-consent">
+          <input type="checkbox" id="popupSmsConsent">
+          <label for="popupSmsConsent" id="popupSmsConsentText">Text me my code, appointment reminders and offers. I agree to receive recurring automated marketing and service texts from OLYMPIA AUTO SERVICES LLC at the number above. Consent is not a condition of purchase. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help.</label>
+        </div>
+        <p class="popup-consent popup-legal-links"><a href="/terms.html" target="_blank" rel="noopener">Terms</a> · <a href="/privacy-policy.html" target="_blank" rel="noopener">Privacy</a></p>
         <button class="btn-primary" onclick="popupSubmit()" id="popupSubmitBtn" style="width:100%;text-align:center;">Send My Code</button>
         <div id="popupSendError" role="alert" style="display:none;color:#c0392b;font-size:0.82rem;margin-top:0.6rem;text-align:center;line-height:1.5;">That didn't go through. Tap Send My Code again, or call <a href="tel:6106089501" style="color:inherit;font-weight:700;">(610) 608-9501</a>.</div>
         <div class="popup-footer">
@@ -1109,6 +1162,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
           <div class="popup-offer-label">10% Off Your First Detail — Use at Booking</div>
         </div>
         <p class="popup-desc"><span id="popupNameConfirm">Your</span> code has also been emailed to <strong id="popupEmailConfirm"></strong>. Check your spam folder if you don't see it.</p>
+        <p class="popup-desc" id="popupSmsConfirm" hidden>Our team will also text your code to the number you gave us. Reply STOP anytime to opt out.</p>
         <p style="font-size:0.82rem;color:var(--light-text);margin-bottom:1.5rem;">Questions? Text us at (888) 340-8663.</p>
         <div class="btn-row" data-nosnippet style="justify-content:center;gap:0.8rem;flex-wrap:wrap;">
           <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" class="btn-primary" onclick="closePopup()">Book Now</a>
@@ -1122,6 +1176,13 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
 
 <!-- ═══ CHATBOT ═══ -->
 <style>
+/* ─── POPUP CONSENT ─── */
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
+.popup-consent{font-size:0.75rem;color:#595959;line-height:1.5;margin:0 0 1rem;}
+.popup-consent a{color:var(--gold);font-weight:600;}
+.popup-sms-consent{display:flex;gap:0.6rem;align-items:flex-start;background:rgba(114,47,55,0.05);border:1px solid var(--border);border-radius:3px;padding:0.75rem;margin:0 0 0.6rem;text-align:left;}
+.popup-sms-consent input{margin-top:0.2rem;width:18px;height:18px;flex-shrink:0;accent-color:var(--gold);cursor:pointer;}
+.popup-sms-consent label{font-size:0.72rem;color:#4a4a4a;line-height:1.45;cursor:pointer;}
 /* ─── CHAT BUBBLE ─── */
 .chat-bubble{position:fixed;bottom:90px;right:24px;z-index:950;}
 .chat-toggle{width:56px;height:56px;background:var(--gold);border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(114,47,55,0.35);transition:transform 0.2s,background 0.2s;}
@@ -1141,7 +1202,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
 .chat-header-info{}
 .chat-header-name{font-family:'Barlow Condensed',sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:1px;color:#fff;}
 .chat-header-status{font-size:0.7rem;color:rgba(255,255,255,0.8);display:flex;align-items:center;gap:0.3rem;}
-.chat-header-status::before{content:'';width:6px;height:6px;background:#4caf50;border-radius:50%;display:inline-block;}
+
 .chat-messages{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:0.8rem;scroll-behavior:smooth;}
 .chat-messages::-webkit-scrollbar{width:4px;}
 .chat-messages::-webkit-scrollbar-track{background:transparent;}
@@ -1199,24 +1260,24 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
 </style>
 
 <div class="chat-bubble" data-nosnippet id="chatBubble">
-  <button class="chat-toggle" onclick="toggleChat()" aria-label="Open chat">
+  <button class="chat-toggle" onclick="toggleChat()" aria-label="Open automated quick answers" aria-expanded="false" aria-controls="chatWindow">
     <svg class="icon-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
     <svg class="icon-close" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
   </button>
   <div class="chat-notif" aria-hidden="true">1</div>
 </div>
 
-<div class="chat-window" id="chatWindow" role="dialog" aria-label="Chat with Olympia Detailing">
+<div class="chat-window" id="chatWindow" role="dialog" aria-label="Quick answers (automated)">
   <div class="chat-header">
     <div class="chat-avatar" aria-hidden="true">OD</div>
     <div class="chat-header-info">
-      <div class="chat-header-name">Olympia Detailing</div>
-      <div class="chat-header-status">Online · Wayne, PA</div>
+      <div class="chat-header-name">Quick Answers (Automated)</div>
+      <div class="chat-header-status">Automated assistant · Call or text for a person</div>
     </div>
   </div>
-  <div class="chat-messages" id="chatMessages"></div>
+  <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
   <div class="chat-input-row">
-    <input class="chat-input" id="chatInput" type="text" placeholder="Type a message..." autocomplete="off" onkeydown="if(event.key==='Enter')sendUserMsg()">
+    <input class="chat-input" id="chatInput" type="text" aria-label="Type a question for the automated assistant" placeholder="Type a question..." autocomplete="off" onkeydown="if(event.key==='Enter')sendUserMsg()">
     <button class="chat-send" onclick="sendUserMsg()" aria-label="Send message">
       <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
     </button>
@@ -1328,9 +1389,17 @@ window.popupSubmit = function() {
   submitBtn.textContent = 'Sending...';
   submitBtn.disabled = true;
 
-  sendLead({ source: 'popup', name: name, email: email, phone: phone, website: trap ? trap.value : '' })
+  // Consent record: exact wording shown, whether the SMS box was checked, page and time.
+  const smsBox = document.getElementById('popupSmsConsent');
+  const smsConsent = !!(smsBox && smsBox.checked);
+  const emailText = (document.getElementById('popupEmailConsent') || {}).textContent || '';
+  const smsText = (document.getElementById('popupSmsConsentText') || {}).textContent || '';
+  const consentText = 'EMAIL: ' + emailText.trim() + ' | SMS: ' + (smsConsent ? 'CHECKED: ' + smsText.trim() : 'NOT CHECKED (no text consent)');
+
+  sendLead({ source: 'popup', name: name, email: email, phone: phone, smsConsent: smsConsent,
+    consentText: consentText, consentAt: new Date().toISOString(), website: trap ? trap.value : '' })
     .then(function() {
-      showPopupSuccess(email, name);
+      showPopupSuccess(email, name, smsConsent);
     })
     .catch(function(err) {
       console.warn('Lead error:', err);
@@ -1340,9 +1409,11 @@ window.popupSubmit = function() {
     });
 }
 
-window.showPopupSuccess = function(email, name) {
+window.showPopupSuccess = function(email, name, smsConsent) {
   document.getElementById('popupStep2').style.display = 'none';
   document.getElementById('popupStep3').style.display = 'block';
+  const smsEl = document.getElementById('popupSmsConfirm');
+  if (smsEl) smsEl.hidden = !smsConsent;
   document.getElementById('popupEmailConfirm').textContent = email;
   const nameEl = document.getElementById('popupNameConfirm');
   if (nameEl) nameEl.textContent = name ? name + ', your' : 'Your';
@@ -1498,11 +1569,13 @@ window.submitContactForm = function() {
     tried: tried,
     why: why,
     photos: contactUploadedUrls.join(', '),
+    consentText: 'CONTACT FORM: ' + (((document.getElementById('contactConsent') || {}).textContent) || '').trim(),
+    consentAt: new Date().toISOString(),
     website: trap ? trap.value : ''
   })
   .then(function() {
     document.getElementById('contactForm').querySelectorAll('input,textarea,button').forEach(function(el) { el.style.display = 'none'; });
-    document.getElementById('contactForm').querySelectorAll('label,div').forEach(function(el) { if (!el.id) el.style.display = 'none'; });
+    document.getElementById('contactForm').querySelectorAll('label,div,.form-consent').forEach(function(el) { if (!el.id || el.classList.contains('form-consent')) el.style.display = 'none'; });
     if (sendErr) sendErr.style.display = 'none';
     document.getElementById('contactSuccess').style.display = 'block';
   })
@@ -1641,35 +1714,20 @@ function showPage(name) {
   if (PAGE_URLS[name]) window.location.href = PAGE_URLS[name];
 }
 
-// ─── VIDEOS: PLAY ONLY WHILE ON SCREEN ───
-// Videos in hidden pages or scrolled out of view never download; they start muted when they appear.
-document.addEventListener('DOMContentLoaded', function() {
-  function playVideo(v) {
-    v.muted = true;
-    v.preload = 'auto';
-    var p = v.play();
-    if (p && p.catch) p.catch(function() {});
-  }
-  var videos = document.querySelectorAll('video[data-autoplay]');
-  if (!('IntersectionObserver' in window)) { videos.forEach(playVideo); return; }
-  var videoObserver = new IntersectionObserver(function(entries) {
-    entries.forEach(function(entry) {
-      if (entry.isIntersecting) playVideo(entry.target);
-      else if (!entry.target.paused) entry.target.pause();
-    });
-  }, { rootMargin: '200px 0px' });
-  videos.forEach(function(v) { videoObserver.observe(v); });
-});
+// Videos: handled by the shared accessibility script (od-a11y-js) at the end of the page.
 
 // ─── MOBILE MENU ───
 function toggleMenu() {
-  document.getElementById('mobileMenu').classList.toggle('open');
+  const open = document.getElementById('mobileMenu').classList.toggle('open');
+  const btn = document.querySelector('.hamburger');
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 document.addEventListener('click', function(e) {
   const menu = document.getElementById('mobileMenu');
   const hamburger = document.querySelector('.hamburger');
   if (menu.classList.contains('open') && !menu.contains(e.target) && !hamburger.contains(e.target)) {
     menu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
   }
 });
 
@@ -1748,7 +1806,7 @@ const flows = {
     ]
   },
   pricing_ceramic: {
-    msg: "Ceramic coating pricing — every package covers paint, wheel faces, trim & glass, with machine polish, prep wash & clay bar, and a complimentary inspection detail ~2 weeks after install:\n\n🛡️ Performance — $999 (3-year coating)\n🛡️ Signature — $1,499 (6-year coating · 6-year warranty)\n🛡️ Elite — $1,999 (10-year coating · Lifetime warranty)\n\nWant to see the full details on each package?",
+    msg: "Ceramic coating pricing — every package covers paint, wheel faces, trim & glass, with machine polish, prep wash & clay bar, and a complimentary inspection detail ~2 weeks after install:\n\n🛡️ Performance — $999 (3-year coating · 3-year paint warranty)\n🛡️ Signature — $1,499 (6-year coating · 6-year paint warranty)\n🛡️ Elite — $1,999 (10-year coating · lifetime paint warranty)\n\nWarranty terms: olympiadetailing.com/coating-warranty\n\nWant to see the full details on each package?",
     options: [
       { label: 'Yes — show me packages', next: 'ceramic', nav: 'ceramic' },
       { label: 'Book a coating', next: 'book' },
@@ -1881,7 +1939,7 @@ const flows = {
     ]
   },
   ceramic_quiz_mid: {
-    msg: "For 3–6 years, the Signature Coating ($1,499) is the right call — our most popular for a reason. Six years of System X protection, 6-year warranty. You won't think about waxing again.",
+    msg: "For 3–6 years, the Signature Coating ($1,499) is the right call — our most popular for a reason. Six years of System X protection, 6-year paint warranty. You won't think about waxing again.",
     options: [
       { label: 'Book Signature Coating', next: 'book' },
       { label: "See what's included", next: 'ceramic_sig' },
@@ -1889,7 +1947,7 @@ const flows = {
     ]
   },
   ceramic_quiz_long: {
-    msg: "If you're keeping it long-term, go Elite ($1,999). Lifetime warranty on paint. It's the last coating your car will ever need — and it protects every PA winter you put it through.",
+    msg: "If you're keeping it long-term, go Elite ($1,999). Our longest-rated coating with a lifetime paint warranty for as long as you own the car. Built for every PA winter you put it through.",
     options: [
       { label: 'Book Elite Coating', next: 'book' },
       { label: "See what's included", next: 'ceramic_elite' },
@@ -1897,7 +1955,7 @@ const flows = {
     ]
   },
   ceramic_perf: {
-    msg: "Performance Coating — $999\n\n✓ 3-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ 3-year warranty (paint)\n✓ CARFAX service record entry\n✓ Complimentary inspection detail ~2 weeks after install",
+    msg: "Performance Coating — $999\n\n✓ 3-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ 3-year paint warranty (see terms)\n✓ Complimentary inspection detail ~2 weeks after install",
     options: [
       { label: 'Book Performance Coating', next: 'book' },
       { label: 'Compare coatings', next: 'ceramic' },
@@ -1905,7 +1963,7 @@ const flows = {
     ]
   },
   ceramic_sig: {
-    msg: "Signature Coating — $1,499\n\n✓ 6-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ 6-year warranty (paint)\n✓ CARFAX service record entry\n✓ Complimentary inspection detail ~2 weeks after install",
+    msg: "Signature Coating — $1,499\n\n✓ 6-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ 6-year paint warranty (see terms)\n✓ Complimentary inspection detail ~2 weeks after install",
     options: [
       { label: 'Book Signature Coating', next: 'book' },
       { label: 'Compare coatings', next: 'ceramic' },
@@ -1913,7 +1971,7 @@ const flows = {
     ]
   },
   ceramic_elite: {
-    msg: "Elite Coating — $1,999\n\n✓ 10-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ Lifetime warranty (paint)\n✓ CARFAX service record entry\n✓ Complimentary inspection detail ~2 weeks after install",
+    msg: "Elite Coating — $1,999\n\n✓ 10-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ Lifetime paint warranty (see terms)\n✓ Complimentary inspection detail ~2 weeks after install",
     options: [
       { label: 'Book Elite Coating', next: 'book' },
       { label: 'Compare coatings', next: 'ceramic' },
@@ -2002,6 +2060,9 @@ function toggleChat() {
   const isOpen = bubble.classList.contains('open');
   bubble.classList.toggle('open');
   win.classList.toggle('open');
+  const tog = bubble.querySelector('.chat-toggle');
+  if (tog) { tog.setAttribute('aria-expanded', !isOpen ? 'true' : 'false'); tog.setAttribute('aria-label', !isOpen ? 'Close quick answers' : 'Open automated quick answers'); }
+  if (!isOpen) setTimeout(function(){ const ci = document.getElementById('chatInput'); if (ci) ci.focus(); }, 50);
   if (!isOpen && !chatStarted) {
     chatStarted = true;
     setTimeout(() => showTypingThen(() => renderStep('start')), 600);
@@ -2143,5 +2204,61 @@ function getTime() {
 }
 
 </script>
+<!-- OD-A11Y:JS (accessibility fixes, shared across pages) -->
+<script id="od-a11y-js">
+(function(){
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var PAUSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
+  var PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 20 12 7 20"/></svg>';
+
+  // ─── VIDEOS: autoplay only while on screen, never when "reduce motion" is on, always pausable ───
+  function setupVideos(){
+    var videos = document.querySelectorAll('video[data-autoplay]');
+    videos.forEach(function(v){
+      v.removeAttribute('autoplay');
+      var wrap = v.closest('.hero-video-wrap');
+      var host = wrap ? wrap.parentElement : v.parentElement;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'video-toggle';
+      host.appendChild(btn);
+      function render(){
+        var playing = !v.paused;
+        btn.innerHTML = (playing ? PAUSE_ICON : PLAY_ICON) + '<span>' + (playing ? 'Pause' : 'Play') + '</span>';
+        btn.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' video');
+      }
+      btn.addEventListener('click', function(){
+        if (v.paused) { v.dataset.userPaused = ''; v.dataset.userPlayed = '1'; play(v); }
+        else { v.dataset.userPaused = '1'; v.pause(); }
+      });
+      v.addEventListener('play', render);
+      v.addEventListener('pause', render);
+      if (reduceMotion) { v.preload = 'metadata'; v.dataset.userPaused = '1'; }
+      render();
+    });
+    function play(v){
+      v.muted = true;
+      v.preload = 'auto';
+      var p = v.play();
+      if (p && p.catch) p.catch(function(){});
+    }
+    function wanted(v){ return !v.dataset.userPaused; }
+    if (!('IntersectionObserver' in window)) { videos.forEach(function(v){ if (wanted(v)) play(v); }); return; }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var v = entry.target;
+        if (entry.isIntersecting) { if (wanted(v)) play(v); }
+        else if (!v.paused) v.pause();
+      });
+    }, { rootMargin: '200px 0px' });
+    videos.forEach(function(v){ io.observe(v); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupVideos);
+  else setupVideos();
+})();
+</script>
+<!-- /OD-A11Y:JS -->
 </body>
 </html>

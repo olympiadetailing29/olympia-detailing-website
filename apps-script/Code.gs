@@ -38,7 +38,8 @@ var CONFIG = {
 var LEAD_HEADERS = [
   'Received', 'Source', 'Status', 'Name', 'Email', 'Phone', 'Vehicle',
   'What They Need', 'Already Tried', 'Why Now', 'Photos', 'Promo Code',
-  'SMS Consent', 'Page', 'Customer Email', 'Lead ID', 'Notes'
+  'SMS Consent', 'Page', 'Customer Email', 'Lead ID', 'Notes',
+  'Consent Time', 'Consent Page', 'Consent Wording'
 ];
 var STATUS_OPTIONS = ['New', 'Contacted', 'Quoted', 'Booked', 'Lost'];
 
@@ -90,8 +91,15 @@ function handleLead_(d) {
     photos: clean_(d.photos, 3000),
     smsConsent: d.smsConsent === true ? 'Yes' : (d.smsConsent === false ? 'No' : ''),
     page: clean_(d.page, 100),
-    pageUrl: clean_(d.pageUrl, 300)
+    pageUrl: clean_(d.pageUrl, 300),
+    // Consent record: the exact wording the visitor saw, the page, and when.
+    // This is the proof of consent if anyone later says they never agreed to texts.
+    consentText: clean_(d.consentText, 2000),
+    consentAt: Utilities.formatDate(new Date(), CONFIG.TIMEZONE, "yyyy-MM-dd HH:mm:ss z") +
+      (clean_(d.consentAt, 40) ? ' (browser: ' + clean_(d.consentAt, 40) + ')' : '')
   };
+  // Only a checked box counts as text consent. Popup and sign-up leads without it are email/call only.
+  lead.canText = lead.smsConsent === 'Yes' || source === 'contact';
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) return { ok: false, error: 'Please enter a valid email address.' };
   if (lead.phone.replace(/\D/g, '').length < 10) return { ok: false, error: 'Please enter a valid phone number.' };
@@ -146,7 +154,10 @@ function appendLead_(lead) {
     'Page': lead.page,
     'Customer Email': 'Sending...',
     'Lead ID': lead.id,
-    'Notes': ''
+    'Notes': '',
+    'Consent Time': lead.consentText ? lead.consentAt : '',
+    'Consent Page': lead.consentText ? (lead.pageUrl || lead.page) : '',
+    'Consent Wording': lead.consentText
   };
   var rowValues = LEAD_HEADERS.map(function (h) { return safeCell_(values[h]); });
 
@@ -227,6 +238,8 @@ function sendOwnerAlert_(lead, customerEmailStatus) {
     ['Photos', lead.photos],
     ['Promo code', lead.promo],
     ['SMS consent', lead.smsConsent],
+    ['Texting', lead.source === 'contact' ? 'OK to text about this request only. No marketing texts.'
+      : (lead.smsConsent === 'Yes' ? 'Consented. OK to text the code and offers.' : 'NO text consent. Email or call only. Do not text.')],
     ['Page', lead.page + (lead.pageUrl ? ' (' + lead.pageUrl + ')' : '')],
     ['Confirmation email', customerEmailStatus]
   ].filter(function (r) { return r[1]; });
@@ -238,7 +251,7 @@ function sendOwnerAlert_(lead, customerEmailStatus) {
     '<div style="background:#7D1E2A;color:#F5F2F0;padding:14px 18px;font-weight:bold;letter-spacing:0.08em;text-transform:uppercase;font-size:13px;">New lead · ' + esc_(SOURCES[lead.source].label) + '</div>' +
     '<div style="padding:14px 18px;background:#F5F2F0;">' +
     '<a href="tel:' + digits + '" style="display:inline-block;background:#1A0A0A;color:#F5F2F0;padding:10px 16px;text-decoration:none;font-weight:bold;margin:0 6px 6px 0;">Call</a>' +
-    '<a href="sms:' + digits + '" style="display:inline-block;background:#1A0A0A;color:#F5F2F0;padding:10px 16px;text-decoration:none;font-weight:bold;margin:0 6px 6px 0;">Text</a>' +
+    (lead.canText ? '<a href="sms:' + digits + '" style="display:inline-block;background:#1A0A0A;color:#F5F2F0;padding:10px 16px;text-decoration:none;font-weight:bold;margin:0 6px 6px 0;">Text</a>' : '') +
     '<a href="' + sheetUrl + '" style="display:inline-block;border:1px solid #C8C0BC;color:#1A0A0A;padding:9px 16px;text-decoration:none;font-weight:bold;margin:0 6px 6px 0;">Open Sheet</a>' +
     '<table cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%;margin-top:8px;font-size:14px;">' +
     rows.map(function (r) {
@@ -388,7 +401,7 @@ function setup() {
 function sendTestLeads() {
   var me = Session.getEffectiveUser().getEmail();
   CacheService.getScriptCache().removeAll(['lead:popup:' + me, 'lead:contact:' + me]);
-  console.log(JSON.stringify(handleLead_({ source: 'popup', name: 'Test Popup', email: me, phone: '6105550100', page: 'TEST' })));
+  console.log(JSON.stringify(handleLead_({ source: 'popup', name: 'Test Popup', email: me, phone: '6105550100', page: 'TEST', smsConsent: false, consentText: 'TEST: SMS NOT CHECKED' })));
   CacheService.getScriptCache().remove('lead:contact:' + me);
   console.log(JSON.stringify(handleLead_({
     source: 'contact', name: 'Test Contact', email: me, phone: '6105550100',
