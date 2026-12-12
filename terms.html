@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--gold:#722F37;--gold-light:#8B3A44;--gold-dim:rgba(114,47,55,0.08);--dark-text:#1a0a0c;--mid-text:#555555;--light-text:#888888;--gray-text:#666666;--page-bg:#faf8f8;--sec-alt:#f0eaea;--card:#ffffff;--border:#e0d5d6;}
+:root{--gold:#722F37;--gold-light:#8B3A44;--gold-dim:rgba(114,47,55,0.08);--dark-text:#1a0a0c;--mid-text:#555555;--light-text:#595959;--gray-text:#666666;--page-bg:#faf8f8;--sec-alt:#f0eaea;--card:#ffffff;--border:#e0d5d6;}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Barlow',sans-serif;background:var(--page-bg);color:var(--dark-text);line-height:1.7;}
 a{color:var(--gold);}
 .nav{position:sticky;top:0;z-index:100;background:rgba(250,248,248,0.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);}
 .nav-inner{max-width:1200px;margin:0 auto;padding:0.9rem 1.5rem;display:flex;align-items:center;justify-content:space-between;}
-.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:3px;color:var(--dark-text);}
+.nav-logo{text-decoration:none;font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:3px;color:var(--dark-text);}
 .nav-logo span{color:var(--gold);}
 .nav-cta{background:var(--gold);color:#fff;padding:0.5rem 1.1rem;border-radius:2px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;}
 .nav-cta:hover{background:var(--gold-light);}
@@ -33,10 +33,17 @@ a{color:var(--gold);}
 .highlight p{margin-bottom:0;color:var(--dark-text);}
 .footer{background:#1a0a0c;color:#aa9090;padding:2rem 1.5rem;text-align:center;font-size:0.82rem;}
 .footer a{color:#c9a9ab;}
-.footer .legal{margin-top:0.6rem;font-size:0.76rem;color:#776060;}
+.footer .legal{margin-top:0.6rem;font-size:0.76rem;color:#9a8080;}
+
+/* Accessibility */
+.skip-link{position:absolute;left:0.75rem;top:-100px;z-index:2000;background:#1a0a0c;color:#fff;padding:0.7rem 1.1rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border-radius:2px;}
+.skip-link:focus{top:0.75rem;}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #C97A85;outline-offset:2px;}
+main[tabindex="-1"]:focus{outline:none;}
 </style>
 </head>
 <body>
+<a href="#main" class="skip-link">Skip to content</a>
 <nav class="nav"><div class="nav-inner"><a href="/" class="nav-logo">OLYMPIA <span>DETAILING</span></a><a href="/" class="nav-cta">Back to Site</a></div></nav>
 
 <div class="header">
@@ -44,7 +51,7 @@ a{color:var(--gold);}
   <div class="meta">Olympia Detailing · OLYMPIA AUTO SERVICES LLC · Last updated: December 2026</div>
 </div>
 
-<div class="doc">
+<div class="doc" id="main" role="main" tabindex="-1">
   <h2>Acceptance of Terms</h2>
   <p>By using our website, requesting a quote, booking services, or signing up to receive text messages from Olympia Detailing (OLYMPIA AUTO SERVICES LLC), you agree to these Terms &amp; Conditions. If you do not agree, please do not use our services.</p>
 
@@ -63,7 +70,7 @@ a{color:var(--gold);}
   <p>Your appointment is confirmed when you receive a confirmation by text or email. Payment terms are as agreed at booking. Where a deposit is required, we will tell you the amount before your appointment is confirmed.</p>
 
   <h3>Cancellation and Rescheduling</h3>
-  <p>Cancel or reschedule at least 48 hours before your appointment at no charge. Later cancellations or no-shows incur a $50 fee. If we can't access the vehicle at the scheduled time, it counts as a late cancellation.</p>
+  <p>Cancel or reschedule at least 24 hours before your appointment at no charge. Later cancellations or no-shows incur a $50 fee. If we can't access the vehicle at the scheduled time, it counts as a late cancellation.</p>
 
   <h3>Weather</h3>
   <p>We may reschedule for rain, snow, extreme heat or freezing temperatures at no charge to you. Ceramic coatings require dry conditions and a garage or covered space.</p>
@@ -120,7 +127,7 @@ a{color:var(--gold);}
 
 <footer class="footer">
   <div>© 2026 Olympia Detailing · OLYMPIA AUTO SERVICES LLC · Wayne, PA 19087 · (610) 608-9501</div>
-  <div class="legal"><a href="/privacy-policy.html">Privacy Policy</a> · <a href="/terms.html">Terms &amp; Conditions</a> · <a href="/sms-signup.html">Text Sign-Up</a> · <a href="/">Home</a></div>
+  <div class="legal"><a href="/privacy-policy.html">Privacy Policy</a> · <a href="/terms.html">Terms &amp; Conditions</a> · <a href="/sms-signup.html">Text Sign-Up</a> · <a href="/coating-warranty.html">Coating Warranty</a> · <a href="/accessibility.html">Accessibility</a> · <a href="/">Home</a></div>
 </footer>
 </body>
 </html>

@@ -11,7 +11,7 @@
 <style>
 :root{
   --gold:#722F37;--gold-light:#8B3A44;--gold-dim:rgba(114,47,55,0.08);
-  --dark-text:#1a0a0c;--mid-text:#555555;--light-text:#888888;--gray-text:#666666;
+  --dark-text:#1a0a0c;--mid-text:#555555;--light-text:#595959;--gray-text:#666666;
   --page-bg:#faf8f8;--sec-alt:#f0eaea;--card:#ffffff;--border:#d8cccd;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -57,10 +57,17 @@ a:hover{opacity:0.8;}
 .success p{color:var(--mid-text);font-size:0.95rem;max-width:400px;margin:0.5rem auto;}
 .footer{background:#1a0a0c;color:#aa9090;padding:2rem 1.5rem;text-align:center;font-size:0.82rem;}
 .footer a{color:#c9a9ab;}
-.footer .legal{margin-top:0.6rem;font-size:0.76rem;color:#776060;}
+.footer .legal{margin-top:0.6rem;font-size:0.76rem;color:#9a8080;}
+
+/* Accessibility */
+.skip-link{position:absolute;left:0.75rem;top:-100px;z-index:2000;background:#1a0a0c;color:#fff;padding:0.7rem 1.1rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border-radius:2px;}
+.skip-link:focus{top:0.75rem;}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #C97A85;outline-offset:2px;}
+main[tabindex="-1"]:focus{outline:none;}
 </style>
 </head>
 <body>
+<a href="#signupWrap" class="skip-link">Skip to content</a>
 
 <nav class="nav">
   <div class="nav-inner">
@@ -69,7 +76,7 @@ a:hover{opacity:0.8;}
   </div>
 </nav>
 
-<div class="signup-wrap" id="signupWrap">
+<div class="signup-wrap" id="signupWrap" role="main" tabindex="-1">
   <div class="pitch">
     <h1>GET <span class="pct">10% OFF</span> WHEN YOU SIGN UP</h1>
     <p class="lead">Be the first to know about openings, seasonal detailing offers, and paint-protection deals across the Main Line. Sign up and we'll take 10% off your first service.</p>
@@ -125,7 +132,7 @@ a:hover{opacity:0.8;}
 
 <footer class="footer">
   <div>© 2026 Olympia Detailing · OLYMPIA AUTO SERVICES LLC · Wayne, PA 19087 · (610) 608-9501</div>
-  <div class="legal"><a href="/privacy-policy.html">Privacy Policy</a> · <a href="/terms.html">Terms &amp; Conditions</a> · <a href="/">Home</a></div>
+  <div class="legal"><a href="/privacy-policy.html">Privacy Policy</a> · <a href="/terms.html">Terms &amp; Conditions</a> · <a href="/coating-warranty.html">Coating Warranty</a> · <a href="/accessibility.html">Accessibility</a> · <a href="/">Home</a></div>
 </footer>
 
 <script>

@@ -103,35 +103,35 @@
       "@type": "Review",
       "author": {"@type": "Person", "name": "Joe D."},
       "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"},
-      "datePublished": "2024-11-01",
+      "datePublished": "2025-11-01",
       "reviewBody": "I had 2 cars fully detailed and ceramic coated, and the difference is wild. The paint looks deeper and glossier than it did the day I bought it, and the coating is smooth enough that water just slides right off. James was very detailed in his process and communicated every step of the way. He uses quality products and is very meticulous."
     },
     {
       "@type": "Review",
       "author": {"@type": "Person", "name": "Erika V."},
       "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"},
-      "datePublished": "2024-12-01",
+      "datePublished": "2025-12-01",
       "reviewBody": "James did an incredible job! The interior of my car looks brand new again. Amazing attention to detail. Highly recommend!"
     },
     {
       "@type": "Review",
       "author": {"@type": "Person", "name": "Alexa D."},
       "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"},
-      "datePublished": "2024-06-01",
+      "datePublished": "2025-06-01",
       "reviewBody": "Olympia Detailing did an outstanding job with my vehicle! The scratches were completely gone! Everything from the tire shine to the cleaning of the seats was outstanding. Prices are reasonable and they make any car look and feel brand new. They definitely have a loyal customer for life."
     },
     {
       "@type": "Review",
       "author": {"@type": "Person", "name": "Nicia C."},
       "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"},
-      "datePublished": "2023-01-01",
+      "datePublished": "2024-01-01",
       "reviewBody": "James did an awesome job on my Buick after our dog went to the bathroom in the backseat. James went above and beyond and all the stains were gone."
     },
     {
       "@type": "Review",
       "author": {"@type": "Person", "name": "Nancy K."},
       "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"},
-      "datePublished": "2024-06-01",
+      "datePublished": "2025-06-01",
       "reviewBody": "James did an amazing job! He made my 8 year old car look so new that I had trouble finding it in the parking lot. His attention to detail is impeccable. I had had a mouse invasion and the interior is as clean as a whistle. I highly recommend him!"
     }
   ]
@@ -704,6 +704,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .video-toggle svg{width:14px;height:14px;fill:currentColor;}
 .hero .video-toggle,.city-hero-video .video-toggle{top:1.25rem;bottom:auto;}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
+/* Skip link (WCAG 2.4.1) */
+.skip-link{position:absolute;left:0.75rem;top:-100px;z-index:2000;background:#1a0a0c;color:#fff;padding:0.7rem 1.1rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border-radius:2px;}
+.skip-link:focus{top:0.75rem;}
+main[tabindex="-1"]:focus{outline:none;}
+/* Form consent lines */
+.form-consent{font-size:0.75rem;color:#595959;line-height:1.55;margin:0;}
+.form-consent a{color:var(--gold);font-weight:600;}
 /* Respect the "reduce motion" setting */
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto;}
@@ -715,6 +722,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 <!-- /OD-A11Y:CSS -->
 </head>
 <body>
+<a href="#page-contact" class="skip-link">Skip to content</a>
 
 <!-- ═══ NAV ═══ -->
 <nav>
@@ -730,7 +738,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
     <li><a href="/contact.html" id="nav-contact" class="active">Contact</a></li>
     <li><a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" rel="noopener" id="nav-booking" class="nav-cta">Book Now</a></li>
   </ul>
-  <button class="hamburger" onclick="toggleMenu()" aria-label="Open Menu">
+  <button class="hamburger" onclick="toggleMenu()" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu">
     <span></span><span></span><span></span>
   </button>
 </nav>
@@ -783,7 +791,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 <!-- ═══════════════════════════════════════════════
      HOME PAGE
 ═══════════════════════════════════════════════ -->
-<main class="page active" id="page-contact">
+<main class="page active" id="page-contact" tabindex="-1">
 
   <div class="page-hero">
     <div class="inner">
@@ -806,22 +814,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
             <div>
-              <label style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">Your Name *</label>
+              <label for="contactName" style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">Your Name *</label>
               <input type="text" id="contactName" placeholder="First and last" style="width:100%;padding:0.8rem 1rem;border:1px solid var(--border);background:#fff;font-size:0.9rem;font-family:inherit;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'">
             </div>
             <div>
-              <label style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">Phone *</label>
+              <label for="contactPhone" style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">Phone *</label>
               <input type="tel" id="contactPhone" placeholder="(___) ___-____" style="width:100%;padding:0.8rem 1rem;border:1px solid var(--border);background:#fff;font-size:0.9rem;font-family:inherit;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'">
             </div>
           </div>
 
           <div>
-            <label style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">Email *</label>
+            <label for="contactEmail" style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">Email *</label>
             <input type="email" id="contactEmail" placeholder="you@email.com" style="width:100%;padding:0.8rem 1rem;border:1px solid var(--border);background:#fff;font-size:0.9rem;font-family:inherit;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'">
           </div>
 
           <div>
-            <label style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">Vehicle (Year / Make / Model)</label>
+            <label for="contactVehicle" style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">Vehicle (Year / Make / Model)</label>
             <input type="text" id="contactVehicle" placeholder="e.g. 2023 Porsche Cayenne GTS" style="width:100%;padding:0.8rem 1rem;border:1px solid var(--border);background:#fff;font-size:0.9rem;font-family:inherit;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'">
           </div>
 
@@ -831,31 +839,33 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
           </div>
 
           <div>
-            <label style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">What does your vehicle need right now? *</label>
+            <label for="contactChallenge" style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">What does your vehicle need right now? *</label>
             <textarea id="contactChallenge" rows="3" placeholder="Swirl marks on the hood? Interior stains? Need ceramic coating before winter? Just not sure and want advice? Tell us what you're seeing." style="width:100%;padding:0.8rem 1rem;border:1px solid var(--border);background:#fff;font-size:0.9rem;font-family:inherit;outline:none;resize:vertical;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'"></textarea>
           </div>
 
           <div>
-            <label style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">What have you already tried?</label>
+            <label for="contactTried" style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">What have you already tried?</label>
             <textarea id="contactTried" rows="2" placeholder="Had it detailed before? Tried a DIY ceramic kit? Been to another shop? Never done anything? All good — just helps us know where you're at." style="width:100%;padding:0.8rem 1rem;border:1px solid var(--border);background:#fff;font-size:0.9rem;font-family:inherit;outline:none;resize:vertical;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'"></textarea>
           </div>
 
           <div>
-            <label style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">Why is now the right time?</label>
+            <label for="contactWhy" style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">Why is now the right time?</label>
             <textarea id="contactWhy" rows="2" placeholder="New car? Getting ready to sell? Tired of looking at the scratches? Season change coming? No wrong answer." style="width:100%;padding:0.8rem 1rem;border:1px solid var(--border);background:#fff;font-size:0.9rem;font-family:inherit;outline:none;resize:vertical;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'"></textarea>
           </div>
 
           <div>
             <label style="font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--light-text);display:block;margin-bottom:0.4rem;">Upload Photos of Your Vehicle</label>
             <p style="font-size:0.78rem;color:var(--light-text);margin-bottom:0.8rem;">Optional — helps us see what we're working with before we talk. Scratches, swirls, stains, or just the current condition.</p>
-            <div id="contactUploadArea" onclick="openContactUpload()" style="border:2px dashed var(--border);border-radius:4px;padding:2rem;text-align:center;cursor:pointer;transition:border-color 0.2s;background:rgba(114,47,55,0.02);" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
+            <div id="contactUploadArea" role="button" tabindex="0" aria-label="Upload photos of your vehicle" onclick="openContactUpload()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openContactUpload();}" style="border:2px dashed var(--border);border-radius:4px;padding:2rem;text-align:center;cursor:pointer;transition:border-color 0.2s;background:rgba(114,47,55,0.02);" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
               <svg viewBox="0 0 24 24" width="28" height="28" stroke="var(--gold)" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:0.5rem;"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               <div style="font-weight:700;font-size:0.85rem;color:var(--dark-text);">Tap to Upload Photos</div>
               <div style="font-size:0.75rem;color:var(--light-text);margin-top:0.3rem;">JPG, PNG, or HEIC · Up to 5 photos</div>
             </div>
             <div id="contactUploadedPhotos" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.8rem;"></div>
+            <p class="form-consent" style="margin-top:0.6rem;">Photos are used only to assess your vehicle and are never posted without your permission.</p>
           </div>
 
+          <p class="form-consent" id="contactConsent">By sending, you agree we may contact you by call, text or email about this request. This doesn't sign you up for marketing. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy-policy.html">Privacy Policy</a>.</p>
           <button id="contactSubmitBtn" onclick="submitContactForm()" class="btn-primary" style="width:100%;text-align:center;padding:1rem;margin-top:0.5rem;font-size:0.85rem;">Send Message</button>
           <div id="contactSendError" role="alert" style="display:none;color:#c0392b;font-size:0.82rem;margin-top:0.6rem;text-align:center;line-height:1.5;">Message didn't send. Tap Send Message again, or call <a href="tel:6106089501" style="color:inherit;font-weight:700;">(610) 608-9501</a>.</div>
 
@@ -905,7 +915,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
               <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--gold);line-height:1;min-width:28px;">01</div>
               <div>
                 <div style="font-weight:700;font-size:0.85rem;margin-bottom:0.2rem;">We Review Your Message</div>
-                <p style="font-size:0.8rem;color:var(--light-text);line-height:1.6;margin:0;">Every submission is personally reviewed by our team. No bots. No auto-replies.</p>
+                <p style="font-size:0.8rem;color:var(--light-text);line-height:1.6;margin:0;">Every submission is personally reviewed by our team. You get an automatic email receipt, then a real reply from us.</p>
               </div>
             </div>
             <div style="display:flex;gap:1rem;align-items:flex-start;">
@@ -1245,7 +1255,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .chat-header-info{}
 .chat-header-name{font-family:'Barlow Condensed',sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:1px;color:#fff;}
 .chat-header-status{font-size:0.7rem;color:rgba(255,255,255,0.8);display:flex;align-items:center;gap:0.3rem;}
-.chat-header-status::before{content:'';width:6px;height:6px;background:#4caf50;border-radius:50%;display:inline-block;}
+
 .chat-messages{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:0.8rem;scroll-behavior:smooth;}
 .chat-messages::-webkit-scrollbar{width:4px;}
 .chat-messages::-webkit-scrollbar-track{background:transparent;}
@@ -1303,22 +1313,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 </style>
 
 <div class="chat-bubble" data-nosnippet id="chatBubble">
-  <button class="chat-toggle" onclick="toggleChat()" aria-label="Open chat">
+  <button class="chat-toggle" onclick="toggleChat()" aria-label="Open automated quick answers" aria-expanded="false" aria-controls="chatWindow">
     <svg class="icon-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
     <svg class="icon-close" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
   </button>
   <div class="chat-notif" aria-hidden="true">1</div>
 </div>
 
-<div class="chat-window" id="chatWindow" role="dialog" aria-label="Chat with Olympia Detailing">
+<div class="chat-window" id="chatWindow" role="dialog" aria-label="Quick answers (automated)">
   <div class="chat-header">
     <div class="chat-avatar" aria-hidden="true">OD</div>
     <div class="chat-header-info">
-      <div class="chat-header-name">Olympia Detailing</div>
-      <div class="chat-header-status">Online · Wayne, PA</div>
+      <div class="chat-header-name">Quick Answers (Automated)</div>
+      <div class="chat-header-status">Automated assistant · Call or text for a person</div>
     </div>
   </div>
-  <div class="chat-messages" id="chatMessages"></div>
+  <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
   <div class="chat-input-row">
     <input class="chat-input" id="chatInput" type="text" aria-label="Type a question for the automated assistant" placeholder="Type a question..." autocomplete="off" onkeydown="if(event.key==='Enter')sendUserMsg()">
     <button class="chat-send" onclick="sendUserMsg()" aria-label="Send message">
@@ -1612,11 +1622,13 @@ window.submitContactForm = function() {
     tried: tried,
     why: why,
     photos: contactUploadedUrls.join(', '),
+    consentText: 'CONTACT FORM: ' + (((document.getElementById('contactConsent') || {}).textContent) || '').trim(),
+    consentAt: new Date().toISOString(),
     website: trap ? trap.value : ''
   })
   .then(function() {
     document.getElementById('contactForm').querySelectorAll('input,textarea,button').forEach(function(el) { el.style.display = 'none'; });
-    document.getElementById('contactForm').querySelectorAll('label,div').forEach(function(el) { if (!el.id) el.style.display = 'none'; });
+    document.getElementById('contactForm').querySelectorAll('label,div,.form-consent').forEach(function(el) { if (!el.id || el.classList.contains('form-consent')) el.style.display = 'none'; });
     if (sendErr) sendErr.style.display = 'none';
     document.getElementById('contactSuccess').style.display = 'block';
   })
@@ -1759,13 +1771,16 @@ function showPage(name) {
 
 // ─── MOBILE MENU ───
 function toggleMenu() {
-  document.getElementById('mobileMenu').classList.toggle('open');
+  const open = document.getElementById('mobileMenu').classList.toggle('open');
+  const btn = document.querySelector('.hamburger');
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 document.addEventListener('click', function(e) {
   const menu = document.getElementById('mobileMenu');
   const hamburger = document.querySelector('.hamburger');
   if (menu.classList.contains('open') && !menu.contains(e.target) && !hamburger.contains(e.target)) {
     menu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
   }
 });
 
@@ -2098,6 +2113,9 @@ function toggleChat() {
   const isOpen = bubble.classList.contains('open');
   bubble.classList.toggle('open');
   win.classList.toggle('open');
+  const tog = bubble.querySelector('.chat-toggle');
+  if (tog) { tog.setAttribute('aria-expanded', !isOpen ? 'true' : 'false'); tog.setAttribute('aria-label', !isOpen ? 'Close quick answers' : 'Open automated quick answers'); }
+  if (!isOpen) setTimeout(function(){ const ci = document.getElementById('chatInput'); if (ci) ci.focus(); }, 50);
   if (!isOpen && !chatStarted) {
     chatStarted = true;
     setTimeout(() => showTypingThen(() => renderStep('start')), 600);
