@@ -727,12 +727,48 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
 .city-hero-video .btn-outline{border-color:rgba(255,255,255,0.35);color:#fff;}
 .city-hero-video::after{z-index:2;}
 </style>
+<!-- OD-A11Y:CSS (accessibility fixes, shared across pages) -->
+<style id="od-a11y-css">
+/* Contrast: body grays on light backgrounds (WCAG 1.4.3, 4.5:1) */
+:root{--light-text:#595959;}
+.compare-table td.bad{color:#595959;}
+.check-no{color:#767676;}
+/* Contrast: burgundy text on dark backgrounds uses a lighter tint (6:1 on near-black) */
+.hero,.city-hero-video,.trust-bar,footer,.video-placeholder{--gold:#C97A85;--gold-light:#D98C96;}
+.hero .btn-primary,.city-hero-video .btn-primary,footer .btn-primary,.video-placeholder .play-btn{background:#722F37;}
+.hero .btn-primary:hover,.city-hero-video .btn-primary:hover,footer .btn-primary:hover{background:#8B3A44;}
+.trust-dot{background:rgba(201,122,133,0.6);}
+.footer-copy,.footer-cities-title,.footer-cities-links a{color:#9a8080;}
+.footer-copy a{color:#9a8080!important;}
+footer [style*="color:#776060"]{color:#9a8080!important;}
+/* Real links that used to be clickable divs/spans */
+a.nav-logo{text-decoration:none;}
+a.svc-card,a.article-related-card{display:block;color:inherit;text-decoration:none;}
+.strip a{font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#fff;text-decoration:none;transition:opacity 0.2s;}
+.strip a:hover{opacity:0.7;}
+/* Visible keyboard focus */
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #C97A85;outline-offset:2px;}
+/* Video pause/play control (WCAG 2.2.2) */
+.video-toggle{position:absolute;right:1rem;bottom:1rem;z-index:5;display:inline-flex;align-items:center;gap:0.4rem;background:rgba(10,5,5,0.75);color:#fff;border:1px solid rgba(255,255,255,0.45);border-radius:2px;padding:0.45rem 0.8rem;font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;}
+.video-toggle:hover{background:rgba(10,5,5,0.95);}
+.video-toggle svg{width:14px;height:14px;fill:currentColor;}
+.hero .video-toggle,.city-hero-video .video-toggle{top:1.25rem;bottom:auto;}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
+/* Respect the "reduce motion" setting */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;}
+  .trust-items{animation:none!important;}
+  .reveal,.reveal-left,.reveal-right,.reveal-scale{opacity:1!important;transform:none!important;}
+}
+</style>
+<!-- /OD-A11Y:CSS -->
 </head>
 <body>
 
 <!-- ═══ NAV ═══ -->
 <nav>
-  <div class="nav-logo" data-nosnippet onclick="location.href='/'" style="cursor:pointer;" role="banner" aria-label="Olympia Detailing Home">OLYMPIA <span>DETAILING</span></div>
+  <a class="nav-logo" data-nosnippet href="/" aria-label="Olympia Detailing home">OLYMPIA <span>DETAILING</span></a>
   <ul class="nav-links" data-nosnippet role="navigation" aria-label="Main Navigation">
     
     <li><a href="/mobile-detailing-main-line-pa.html" id="nav-detailing">Detailing</a></li>
@@ -824,7 +860,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
 
   <div class="city-hero city-hero-video">
     <div class="hero-video-wrap" aria-hidden="true">
-      <video autoplay muted loop playsinline preload="metadata" poster="/images/lamborghini-detail-poster.webp">
+      <video data-autoplay muted loop playsinline preload="metadata" poster="/images/lamborghini-detail-poster.webp">
         <source src="/videos/lamborghini-detail.mp4" type="video/mp4">
       </video>
       <div class="hero-video-overlay"></div>
@@ -851,25 +887,25 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
     <div class="eyebrow">Serving King of Prussia, PA</div>
     <h2 class="sec-title">AUTO DETAILING IN <span class="g">KING OF PRUSSIA, PA</span></h2>
     <p style="color:var(--mid-text);font-size:1rem;line-height:1.85;max-width:700px;margin-bottom:2.5rem;">King of Prussia sits at the intersection of the Schuylkill Expressway, Route 202, and I-476 — some of the most heavily salted and trafficked roads in southeastern Pennsylvania. Vehicles in this area accumulate road grime, brake dust, and salt contamination faster than most. Our mobile service eliminates every trip to a detailer.</p>
-    <div class="service-grid" role="list">
-      <div class="svc-card" onclick="location.href='/mobile-detailing-main-line-pa.html'" role="listitem" style="cursor:pointer;">
+    <div class="service-grid">
+      <a class="svc-card" href="/mobile-detailing-main-line-pa.html">
         <div style="aspect-ratio:16/10;overflow:hidden;margin:-2.5rem -2rem 1.5rem;"><img src="/images/olympia-van-porsche-911-gt3.webp" alt="Mobile auto detailing service in King of Prussia PA" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s;"></div>
         <h3 class="svc-name">Mobile Detailing</h3>
         <p class="svc-blurb">Interior stained, paint looking tired, or just due for a seasonal refresh? We come to your King of Prussia driveway and handle it — from a maintenance detail to a full restoration. Packages from $225–$725.</p>
         <span class="svc-link">View Packages</span>
-      </div>
-      <div class="svc-card" onclick="location.href='/ceramic-coating-main-line-pa.html'" role="listitem" style="cursor:pointer;">
+      </a>
+      <a class="svc-card" href="/ceramic-coating-main-line-pa.html">
         <div style="aspect-ratio:16/10;overflow:hidden;margin:-2.5rem -2rem 1.5rem;"><img src="/images/ceramic-coating-honda-step-applying-coating.webp" alt="Ceramic coating installation in King of Prussia PA" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s;"></div>
         <h3 class="svc-name">Ceramic Coating</h3>
         <p class="svc-blurb">Protect your paint for years, not weeks. A System X ceramic coating forms a hydrophobic molecular bond against King of Prussia's road salt, UV, and contaminants. We prep it properly and install a coating that lasts. From $999.</p>
         <span class="svc-link">View Packages</span>
-      </div>
-      <div class="svc-card" onclick="location.href='/paint-correction-main-line-pa.html'" role="listitem" style="cursor:pointer;">
+      </a>
+      <a class="svc-card" href="/paint-correction-main-line-pa.html">
         <div style="aspect-ratio:16/10;overflow:hidden;margin:-2.5rem -2rem 1.5rem;"><img src="/images/paint-correction-machine-polishing.webp" alt="Paint correction machine polishing in King of Prussia PA" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s;"></div>
         <h3 class="svc-name">Paint Correction</h3>
         <p class="svc-blurb">Swirl marks from bad washes, scratches from daily life, oxidation from years of sun — we bring it back, panel by panel under controlled lighting, until the finish looks better than the day you bought it.</p>
         <span class="svc-link">View Packages</span>
-      </div>
+      </a>
     </div>
   </section>
 
@@ -1426,7 +1462,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
   </div>
   <div class="chat-messages" id="chatMessages"></div>
   <div class="chat-input-row">
-    <input class="chat-input" id="chatInput" type="text" placeholder="Type a message..." autocomplete="off" onkeydown="if(event.key==='Enter')sendUserMsg()">
+    <input class="chat-input" id="chatInput" type="text" aria-label="Type a question for the automated assistant" placeholder="Type a question..." autocomplete="off" onkeydown="if(event.key==='Enter')sendUserMsg()">
     <button class="chat-send" onclick="sendUserMsg()" aria-label="Send message">
       <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
     </button>
@@ -2335,5 +2371,61 @@ function getTime() {
 }
 
 </script>
+<!-- OD-A11Y:JS (accessibility fixes, shared across pages) -->
+<script id="od-a11y-js">
+(function(){
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var PAUSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
+  var PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 20 12 7 20"/></svg>';
+
+  // ─── VIDEOS: autoplay only while on screen, never when "reduce motion" is on, always pausable ───
+  function setupVideos(){
+    var videos = document.querySelectorAll('video[data-autoplay]');
+    videos.forEach(function(v){
+      v.removeAttribute('autoplay');
+      var wrap = v.closest('.hero-video-wrap');
+      var host = wrap ? wrap.parentElement : v.parentElement;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'video-toggle';
+      host.appendChild(btn);
+      function render(){
+        var playing = !v.paused;
+        btn.innerHTML = (playing ? PAUSE_ICON : PLAY_ICON) + '<span>' + (playing ? 'Pause' : 'Play') + '</span>';
+        btn.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' video');
+      }
+      btn.addEventListener('click', function(){
+        if (v.paused) { v.dataset.userPaused = ''; v.dataset.userPlayed = '1'; play(v); }
+        else { v.dataset.userPaused = '1'; v.pause(); }
+      });
+      v.addEventListener('play', render);
+      v.addEventListener('pause', render);
+      if (reduceMotion) { v.preload = 'metadata'; v.dataset.userPaused = '1'; }
+      render();
+    });
+    function play(v){
+      v.muted = true;
+      v.preload = 'auto';
+      var p = v.play();
+      if (p && p.catch) p.catch(function(){});
+    }
+    function wanted(v){ return !v.dataset.userPaused; }
+    if (!('IntersectionObserver' in window)) { videos.forEach(function(v){ if (wanted(v)) play(v); }); return; }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var v = entry.target;
+        if (entry.isIntersecting) { if (wanted(v)) play(v); }
+        else if (!v.paused) v.pause();
+      });
+    }, { rootMargin: '200px 0px' });
+    videos.forEach(function(v){ io.observe(v); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupVideos);
+  else setupVideos();
+})();
+</script>
+<!-- /OD-A11Y:JS -->
 </body>
 </html>
