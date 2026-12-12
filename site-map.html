@@ -747,7 +747,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
     <div class="trust-dot"></div>
     <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span>100% Mobile</span>&nbsp;· We Come to You</div>
     <div class="trust-dot"></div>
-    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Lifetime Warranty</span>&nbsp;Available</div>
+    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Up to Lifetime</span>&nbsp;Paint Warranty (Elite)</div>
     <div class="trust-dot"></div>
     <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 19.34A1 1 0 004.7 21C8 20 12 19 15 16c2-2 3-5 2-8z"/><path d="M3.82 19.34L8 14"/></svg><span>Eco-Friendly</span>&nbsp;Products</div>
     <div class="trust-dot"></div>
@@ -762,7 +762,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
     <div class="trust-dot"></div>
     <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span>100% Mobile</span>&nbsp;· We Come to You</div>
     <div class="trust-dot"></div>
-    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Lifetime Warranty</span>&nbsp;Available</div>
+    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Up to Lifetime</span>&nbsp;Paint Warranty (Elite)</div>
     <div class="trust-dot"></div>
     <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 19.34A1 1 0 004.7 21C8 20 12 19 15 16c2-2 3-5 2-8z"/><path d="M3.82 19.34L8 14"/></svg><span>Eco-Friendly</span>&nbsp;Products</div>
     <div class="trust-dot"></div>
@@ -937,6 +937,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
           <li><a href="/sms-signup.html">Text Sign-Up</a></li>
           <li><a href="/privacy-policy.html">Privacy Policy</a></li>
           <li><a href="/terms.html">Terms &amp; Conditions</a></li>
+          <li><a href="/coating-warranty.html">Coating Warranty</a></li>
+          <li><a href="/accessibility.html">Accessibility</a></li>
         </ul>
       </div>
       <div>
@@ -1030,6 +1032,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
           <li><a href="/sms-signup.html">Text Sign-Up</a></li>
           <li><a href="/privacy-policy.html">Privacy Policy</a></li>
           <li><a href="/terms.html">Terms &amp; Conditions</a></li>
+          <li><a href="/coating-warranty.html">Coating Warranty</a></li>
+          <li><a href="/accessibility.html">Accessibility</a></li>
         </ul>
       </div>
       <div>
@@ -1796,7 +1800,7 @@ const flows = {
     ]
   },
   pricing_ceramic: {
-    msg: "Ceramic coating pricing — every package covers paint, wheel faces, trim & glass, with machine polish, prep wash & clay bar, and a complimentary inspection detail ~2 weeks after install:\n\n🛡️ Performance — $999 (3-year coating)\n🛡️ Signature — $1,499 (6-year coating · 6-year warranty)\n🛡️ Elite — $1,999 (10-year coating · Lifetime warranty)\n\nWant to see the full details on each package?",
+    msg: "Ceramic coating pricing — every package covers paint, wheel faces, trim & glass, with machine polish, prep wash & clay bar, and a complimentary inspection detail ~2 weeks after install:\n\n🛡️ Performance — $999 (3-year coating · 3-year paint warranty)\n🛡️ Signature — $1,499 (6-year coating · 6-year paint warranty)\n🛡️ Elite — $1,999 (10-year coating · lifetime paint warranty)\n\nWarranty terms: olympiadetailing.com/coating-warranty\n\nWant to see the full details on each package?",
     options: [
       { label: 'Yes — show me packages', next: 'ceramic', nav: 'ceramic' },
       { label: 'Book a coating', next: 'book' },
@@ -1929,7 +1933,7 @@ const flows = {
     ]
   },
   ceramic_quiz_mid: {
-    msg: "For 3–6 years, the Signature Coating ($1,499) is the right call — our most popular for a reason. Six years of System X protection, 6-year warranty. You won't think about waxing again.",
+    msg: "For 3–6 years, the Signature Coating ($1,499) is the right call — our most popular for a reason. Six years of System X protection, 6-year paint warranty. You won't think about waxing again.",
     options: [
       { label: 'Book Signature Coating', next: 'book' },
       { label: "See what's included", next: 'ceramic_sig' },
@@ -1937,7 +1941,7 @@ const flows = {
     ]
   },
   ceramic_quiz_long: {
-    msg: "If you're keeping it long-term, go Elite ($1,999). Lifetime warranty on paint. It's the last coating your car will ever need — and it protects every PA winter you put it through.",
+    msg: "If you're keeping it long-term, go Elite ($1,999). Our longest-rated coating with a lifetime paint warranty for as long as you own the car. Built for every PA winter you put it through.",
     options: [
       { label: 'Book Elite Coating', next: 'book' },
       { label: "See what's included", next: 'ceramic_elite' },
@@ -1945,7 +1949,7 @@ const flows = {
     ]
   },
   ceramic_perf: {
-    msg: "Performance Coating — $999\n\n✓ 3-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ 3-year warranty (paint)\n✓ CARFAX service record entry\n✓ Complimentary inspection detail ~2 weeks after install",
+    msg: "Performance Coating — $999\n\n✓ 3-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ 3-year paint warranty (see terms)\n✓ CARFAX service record entry\n✓ Complimentary inspection detail ~2 weeks after install",
     options: [
       { label: 'Book Performance Coating', next: 'book' },
       { label: 'Compare coatings', next: 'ceramic' },
@@ -1953,7 +1957,7 @@ const flows = {
     ]
   },
   ceramic_sig: {
-    msg: "Signature Coating — $1,499\n\n✓ 6-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ 6-year warranty (paint)\n✓ CARFAX service record entry\n✓ Complimentary inspection detail ~2 weeks after install",
+    msg: "Signature Coating — $1,499\n\n✓ 6-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ 6-year paint warranty (see terms)\n✓ CARFAX service record entry\n✓ Complimentary inspection detail ~2 weeks after install",
     options: [
       { label: 'Book Signature Coating', next: 'book' },
       { label: 'Compare coatings', next: 'ceramic' },
@@ -1961,7 +1965,7 @@ const flows = {
     ]
   },
   ceramic_elite: {
-    msg: "Elite Coating — $1,999\n\n✓ 10-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ Lifetime warranty (paint)\n✓ CARFAX service record entry\n✓ Complimentary inspection detail ~2 weeks after install",
+    msg: "Elite Coating — $1,999\n\n✓ 10-year ceramic coating on paint, wheel faces, trim & glass\n✓ Machine polish for paint gloss enhancement\n✓ Deep wheel & fender liner cleaning\n✓ Full exterior prep wash & clay bar treatment\n✓ Lifetime paint warranty (see terms)\n✓ CARFAX service record entry\n✓ Complimentary inspection detail ~2 weeks after install",
     options: [
       { label: 'Book Elite Coating', next: 'book' },
       { label: 'Compare coatings', next: 'ceramic' },
