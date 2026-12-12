@@ -72,6 +72,16 @@ After Netlify deploys:
 
 ---
 
+## Text-message consent (added Dec 2026)
+
+The 10% popup now has an **unchecked, optional** box for text messages. Every lead logs three extra columns at the end of the Leads tab: **Consent Time**, **Consent Page** and **Consent Wording** (the exact text the visitor saw, and whether the box was checked).
+
+- **SMS Consent = Yes**: OK to text the code and offers.
+- **SMS Consent = No** (popup or sign-up page): email or call only. Do not text. The New lead alert hides the Text button for these.
+- **Contact form**: OK to text about that request only. No marketing texts.
+
+After pasting the updated `Code.gs`: run **setup** once (adds the three column headers), then **Deploy → Manage deployments → Edit → New version → Deploy**. The web app URL stays the same.
+
 ## Using the Sheet
 
 - **Status** column: set each lead to New, Contacted, Quoted, Booked, or Lost from the dropdown.

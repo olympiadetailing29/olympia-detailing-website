@@ -1061,19 +1061,22 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
         <h2 class="popup-title" id="popupTitle">GET <span>10% OFF</span><br>YOUR FIRST DETAIL</h2>
         <p class="popup-desc">Enter your details and we'll send you a discount code for 10% off any detailing package. Mobile service at your door across the Main Line.</p>
         <div style="margin-bottom:0.8rem;">
-          <input type="text" id="popupName" placeholder="Your full name" autocomplete="name"
+          <label for="popupName" class="sr-only">Full name</label>
+          <input type="text" id="popupName" placeholder="Your full name" autocomplete="name" aria-describedby="popupNameError"
             style="width:100%;border:1px solid var(--border);border-radius:2px;padding:0.75rem 1rem;font-size:0.9rem;font-family:'Barlow',sans-serif;outline:none;transition:border-color 0.2s;"
             onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'"
             onkeydown="if(event.key==='Enter')document.getElementById('popupEmail').focus()">
-          <div id="popupNameError" style="color:#c0392b;font-size:0.78rem;margin-top:0.4rem;display:none;">Please enter your full name.</div>
+          <div id="popupNameError" role="alert" style="color:#c0392b;font-size:0.78rem;margin-top:0.4rem;display:none;">Please enter your full name.</div>
         </div>
-        <div style="margin-bottom:1rem;">
-          <input type="email" id="popupEmail" placeholder="Your email address" autocomplete="email"
+        <div style="margin-bottom:0.6rem;">
+          <label for="popupEmail" class="sr-only">Email address</label>
+          <input type="email" id="popupEmail" placeholder="Your email address" autocomplete="email" aria-describedby="popupEmailError popupEmailConsent"
             style="width:100%;border:1px solid var(--border);border-radius:2px;padding:0.75rem 1rem;font-size:0.9rem;font-family:'Barlow',sans-serif;outline:none;transition:border-color 0.2s;"
             onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'"
             onkeydown="if(event.key==='Enter')popupNextStep1()">
-          <div id="popupEmailError" style="color:#c0392b;font-size:0.78rem;margin-top:0.4rem;display:none;">Please enter a valid email address.</div>
+          <div id="popupEmailError" role="alert" style="color:#c0392b;font-size:0.78rem;margin-top:0.4rem;display:none;">Please enter a valid email address.</div>
         </div>
+        <p class="popup-consent" id="popupEmailConsent">By continuing, you agree to receive emails from Olympia Detailing. Unsubscribe anytime.</p>
         <button class="btn-primary" onclick="popupNextStep1()" style="width:100%;text-align:center;">Continue →</button>
         <div class="popup-footer">
           <button class="popup-dismiss" onclick="closePopup()">No thanks, I'll pay full price</button>
@@ -1084,15 +1087,21 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
       <div id="popupStep2" style="display:none;">
         <div class="popup-eyebrow">One More Step</div>
         <h2 class="popup-title">ALMOST <span>THERE</span></h2>
-        <p class="popup-desc">Enter your phone number so our team can follow up with your booking. We'll text you a reminder when your code is ready to use.</p>
+        <p class="popup-desc">Enter your phone number so our team can follow up with your booking. Want your code by text too? Check the box below.</p>
         <div style="margin-bottom:1rem;">
-          <input type="tel" id="popupPhone" placeholder="(610) 000-0000" autocomplete="tel"
+          <label for="popupPhone" class="sr-only">Phone number</label>
+          <input type="tel" id="popupPhone" placeholder="(610) 000-0000" autocomplete="tel" aria-describedby="popupPhoneError"
             style="width:100%;border:1px solid var(--border);border-radius:2px;padding:0.75rem 1rem;font-size:0.9rem;font-family:'Barlow',sans-serif;outline:none;transition:border-color 0.2s;"
             onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'"
             onkeydown="if(event.key==='Enter')popupSubmit()">
           <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"><label>Leave this field empty<input type="text" id="popupWebsite" name="website" tabindex="-1" autocomplete="off"></label></div>
-          <div id="popupPhoneError" style="color:#c0392b;font-size:0.78rem;margin-top:0.4rem;display:none;">Please enter a valid phone number.</div>
+          <div id="popupPhoneError" role="alert" style="color:#c0392b;font-size:0.78rem;margin-top:0.4rem;display:none;">Please enter a valid phone number.</div>
         </div>
+        <div class="popup-sms-consent">
+          <input type="checkbox" id="popupSmsConsent">
+          <label for="popupSmsConsent" id="popupSmsConsentText">Text me my code, appointment reminders and offers. I agree to receive recurring automated marketing and service texts from OLYMPIA AUTO SERVICES LLC at the number above. Consent is not a condition of purchase. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help.</label>
+        </div>
+        <p class="popup-consent popup-legal-links"><a href="/terms.html" target="_blank" rel="noopener">Terms</a> · <a href="/privacy-policy.html" target="_blank" rel="noopener">Privacy</a></p>
         <button class="btn-primary" onclick="popupSubmit()" id="popupSubmitBtn" style="width:100%;text-align:center;">Send My Code</button>
         <div id="popupSendError" role="alert" style="display:none;color:#c0392b;font-size:0.82rem;margin-top:0.6rem;text-align:center;line-height:1.5;">That didn't go through. Tap Send My Code again, or call <a href="tel:6106089501" style="color:inherit;font-weight:700;">(610) 608-9501</a>.</div>
         <div class="popup-footer">
@@ -1112,6 +1121,7 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
           <div class="popup-offer-label">10% Off Your First Detail — Use at Booking</div>
         </div>
         <p class="popup-desc"><span id="popupNameConfirm">Your</span> code has also been emailed to <strong id="popupEmailConfirm"></strong>. Check your spam folder if you don't see it.</p>
+        <p class="popup-desc" id="popupSmsConfirm" hidden>Our team will also text your code to the number you gave us. Reply STOP anytime to opt out.</p>
         <p style="font-size:0.82rem;color:var(--light-text);margin-bottom:1.5rem;">Questions? Text us at (888) 340-8663.</p>
         <div class="btn-row" data-nosnippet style="justify-content:center;gap:0.8rem;flex-wrap:wrap;">
           <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" class="btn-primary" onclick="closePopup()">Book Now</a>
@@ -1125,6 +1135,13 @@ footer{background:#1a0a0c;border-top:1px solid #2d1518;padding:3rem 2rem 2rem;}
 
 <!-- ═══ CHATBOT ═══ -->
 <style>
+/* ─── POPUP CONSENT ─── */
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
+.popup-consent{font-size:0.75rem;color:#595959;line-height:1.5;margin:0 0 1rem;}
+.popup-consent a{color:var(--gold);font-weight:600;}
+.popup-sms-consent{display:flex;gap:0.6rem;align-items:flex-start;background:rgba(114,47,55,0.05);border:1px solid var(--border);border-radius:3px;padding:0.75rem;margin:0 0 0.6rem;text-align:left;}
+.popup-sms-consent input{margin-top:0.2rem;width:18px;height:18px;flex-shrink:0;accent-color:var(--gold);cursor:pointer;}
+.popup-sms-consent label{font-size:0.72rem;color:#4a4a4a;line-height:1.45;cursor:pointer;}
 /* ─── CHAT BUBBLE ─── */
 .chat-bubble{position:fixed;bottom:90px;right:24px;z-index:950;}
 .chat-toggle{width:56px;height:56px;background:var(--gold);border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(114,47,55,0.35);transition:transform 0.2s,background 0.2s;}
@@ -1331,9 +1348,17 @@ window.popupSubmit = function() {
   submitBtn.textContent = 'Sending...';
   submitBtn.disabled = true;
 
-  sendLead({ source: 'popup', name: name, email: email, phone: phone, website: trap ? trap.value : '' })
+  // Consent record: exact wording shown, whether the SMS box was checked, page and time.
+  const smsBox = document.getElementById('popupSmsConsent');
+  const smsConsent = !!(smsBox && smsBox.checked);
+  const emailText = (document.getElementById('popupEmailConsent') || {}).textContent || '';
+  const smsText = (document.getElementById('popupSmsConsentText') || {}).textContent || '';
+  const consentText = 'EMAIL: ' + emailText.trim() + ' | SMS: ' + (smsConsent ? 'CHECKED: ' + smsText.trim() : 'NOT CHECKED (no text consent)');
+
+  sendLead({ source: 'popup', name: name, email: email, phone: phone, smsConsent: smsConsent,
+    consentText: consentText, consentAt: new Date().toISOString(), website: trap ? trap.value : '' })
     .then(function() {
-      showPopupSuccess(email, name);
+      showPopupSuccess(email, name, smsConsent);
     })
     .catch(function(err) {
       console.warn('Lead error:', err);
@@ -1343,9 +1368,11 @@ window.popupSubmit = function() {
     });
 }
 
-window.showPopupSuccess = function(email, name) {
+window.showPopupSuccess = function(email, name, smsConsent) {
   document.getElementById('popupStep2').style.display = 'none';
   document.getElementById('popupStep3').style.display = 'block';
+  const smsEl = document.getElementById('popupSmsConfirm');
+  if (smsEl) smsEl.hidden = !smsConsent;
   document.getElementById('popupEmailConfirm').textContent = email;
   const nameEl = document.getElementById('popupNameConfirm');
   if (nameEl) nameEl.textContent = name ? name + ', your' : 'Your';

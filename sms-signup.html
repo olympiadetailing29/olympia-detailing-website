@@ -160,6 +160,8 @@ function doSignup() {
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({
       source: 'signup', email: email, phone: phone, smsConsent: consent,
+      consentText: 'SMS: ' + (consent ? 'CHECKED: ' + document.querySelector('label[for=smsConsent]').textContent.trim() : 'NOT CHECKED (no text consent)'),
+      consentAt: new Date().toISOString(),
       page: 'Sign-up page', pageUrl: location.href, elapsed: Date.now() - OLYMPIA_LOADED_AT,
       website: trap ? trap.value : ''
     })
