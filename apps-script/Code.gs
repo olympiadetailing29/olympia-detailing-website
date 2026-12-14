@@ -86,14 +86,18 @@ function handleLead_(d) {
   var source = SOURCES[d.source] ? d.source : 'contact';
   var lead = {
     source: source,
-    name: clean_(d.name, 100),
-    email: clean_(d.email, 200).toLowerCase(),
-    phone: formatPhone_(clean_(d.phone, 40)),
+    // Names: letters, spaces, apostrophes and hyphens only. Blocks links and code in the name,
+    // which is echoed back in the customer's confirmation email.
+    name: cleanName_(d.name),
+    email: clean_(d.email, 254).toLowerCase(),
+    phone: formatPhone_(clean_(d.phone, 25)),
     vehicle: clean_(d.vehicle, 200),
     message: clean_(d.message, 4000),
     tried: clean_(d.tried, 2000),
     why: clean_(d.why, 2000),
-    photos: clean_(d.photos, 3000),
+    // Only links to photos this script saved in your Drive. Anything else is dropped,
+    // so nobody can slip a fake link into your new-lead alert.
+    photos: cleanPhotoLinks_(d.photos),
     smsConsent: d.smsConsent === true ? 'Yes' : (d.smsConsent === false ? 'No' : ''),
     page: clean_(d.page, 100),
     pageUrl: clean_(d.pageUrl, 300),
@@ -107,7 +111,8 @@ function handleLead_(d) {
   lead.canText = lead.smsConsent === 'Yes' || source === 'contact';
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) return { ok: false, error: 'Please enter a valid email address.' };
-  if (lead.phone.replace(/\D/g, '').length < 10) return { ok: false, error: 'Please enter a valid phone number.' };
+  var phoneDigits = lead.phone.replace(/\D/g, '').length;
+  if (phoneDigits < 10 || phoneDigits > 15) return { ok: false, error: 'Please enter a valid phone number.' };
   if (source === 'contact' && (!lead.name || !lead.message)) return { ok: false, error: 'Please fill in the required fields.' };
 
   // Same person, same form, within 10 minutes = double tap. Don't log or email twice.
@@ -193,11 +198,14 @@ function handleUpload_(d) {
   if (overLimit_('upload', CONFIG.MAX_UPLOADS_PER_HOUR)) {
     return { ok: false, error: 'Too many uploads right now. Text your photos to ' + CONFIG.TEXT_DISPLAY + '.' };
   }
-  var type = clean_(d.type, 50) || 'image/jpeg';
-  if (!/^image\//.test(type)) return { ok: false, error: 'Images only' };
-  if (!d.data || d.data.length > 14000000) return { ok: false, error: 'Photo is too large' };
+  var type = clean_(d.type, 50).toLowerCase() || 'image/jpeg';
+  if (ALLOWED_PHOTO_TYPES.indexOf(type) < 0) return { ok: false, error: 'Photos only (JPG, PNG, WebP or HEIC).' };
+  if (typeof d.data !== 'string' || !d.data || d.data.length > 14000000) return { ok: false, error: 'Photo is too large' };
+  if (!/^[A-Za-z0-9+\/]+=*$/.test(d.data)) return { ok: false, error: 'Images only' };
 
   var bytes = Utilities.base64Decode(d.data);
+  // Check the file really is a photo, not something renamed to look like one.
+  if (!looksLikeImage_(bytes)) return { ok: false, error: 'Photos only (JPG, PNG, WebP or HEIC).' };
   var stamp = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd HHmmss');
   var name = stamp + ' ' + (clean_(d.name, 80).replace(/[^\w.\- ]/g, '') || 'photo.jpg');
   var file = getPhotoFolder_().createFile(Utilities.newBlob(bytes, type, name));
@@ -496,9 +504,36 @@ function clean_(v, max) {
   return max ? s.slice(0, max) : s;
 }
 
-// Stops a value like "=HYPERLINK(...)" from running as a formula in the Sheet.
+// Stops a value like "=IMPORTXML(...)" or "=HYPERLINK(...)" from running as a formula in the Sheet.
+// The leading apostrophe makes Sheets store it as plain text. Also catches a formula hidden
+// behind tabs, line breaks or the full-width ＝ sign.
 function safeCell_(v) {
-  return (typeof v === 'string' && /^[=+\-@]/.test(v)) ? "'" + v : v;
+  return (typeof v === 'string' && /^[\s\u00a0]*[=+\-@\uff1d\uff0b\uff0d\uff20]/.test(v)) ? "'" + v : v;
+}
+
+var ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'image/gif'];
+
+// Magic bytes: JPEG, PNG, GIF, WebP (RIFF....WEBP), HEIC/HEIF (....ftyp).
+function looksLikeImage_(b) {
+  if (!b || b.length < 12) return false;
+  var u = function (i) { return b[i] & 0xff; };
+  var asc = function (i, n) { var s = ''; for (var k = 0; k < n; k++) s += String.fromCharCode(u(i + k)); return s; };
+  if (u(0) === 0xff && u(1) === 0xd8 && u(2) === 0xff) return true;
+  if (u(0) === 0x89 && asc(1, 3) === 'PNG') return true;
+  if (asc(0, 4) === 'GIF8') return true;
+  if (asc(0, 4) === 'RIFF' && asc(8, 4) === 'WEBP') return true;
+  if (asc(4, 4) === 'ftyp') return true;
+  return false;
+}
+
+function cleanName_(v) {
+  return clean_(v).replace(/[^\p{L}\p{M} '\u2019\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+}
+
+function cleanPhotoLinks_(v) {
+  return clean_(v, 3000).split(/[\s,]+/).filter(function (u) {
+    return /^https:\/\/drive\.google\.com\/[A-Za-z0-9_\-\/?=&.]+$/.test(u);
+  }).slice(0, 5).join(', ');
 }
 
 function formatPhone_(p) {
@@ -518,7 +553,7 @@ function truncate_(s, n) {
 
 function esc_(s) {
   return String(s === undefined || s === null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function linkify_(s) {
