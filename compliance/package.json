@@ -1,0 +1,11 @@
+{
+  "name": "olympia-compliance-check",
+  "private": true,
+  "description": "Weekly accessibility, privacy and advertising-claims check for olympiadetailing.com",
+  "scripts": {
+    "scan": "node scan.js .. report.json",
+    "rules": "node rules.js report.json ..",
+    "check": "node scan.js .. report.json && node rules.js report.json .."
+  },
+  "dependencies": { "axe-core": "^4.14.1" }
+}
