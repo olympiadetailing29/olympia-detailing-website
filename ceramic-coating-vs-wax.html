@@ -79,7 +79,7 @@
     {"@type": "City", "name": "Conshohocken", "containedInPlace": {"@type": "State", "name": "Pennsylvania"}}
   ],
   "priceRange": "$$-$$$",
-  "openingHours": "Mo-Sa 08:00-18:00",
+  "openingHours": "Mo-Su 00:00-23:59",
   "paymentAccepted": "Cash, Credit Card, Zelle, Venmo",
   "hasMap": "https://www.google.com/maps?cid=16570261165928596484",
   "sameAs": [
@@ -2249,7 +2249,7 @@ function renderStep(key) {
   }
   if (key === 'call_link') {
     window.location.href = 'tel:' + PHONE;
-    addBotMsg("Calling (610) 608-9501 📞\n\nOur team is available Mon–Sat, 8AM–6PM. If you hit voicemail, leave a message and we'll call back shortly.", [
+    addBotMsg("Calling (610) 608-9501 📞\n\nBy appointment only. Book online 24/7. If you hit voicemail, leave a message and we'll call back shortly.", [
       { label: 'Text instead', next: 'sms' },
       { label: 'Book online', next: 'book' },
     ]);
