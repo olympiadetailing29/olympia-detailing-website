@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Funnel landing page (YouTube, ads, QR codes). Kept out of Google so it doesn't compete
+     with /ceramic-coating-main-line-pa, which is the page that ranks. -->
+<title>Ceramic Coating Installed at Your Home | Olympia Detailing</title>
+<meta name="description" content="System X ceramic coating installed at your home on the Main Line. 3-year, 6-year and lifetime-warranty packages from $999. Book online or get a quote.">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://www.olympiadetailing.com/ceramic-coating-quote.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ceramic Coating Installed at Your Home | Olympia Detailing">
+<meta property="og:description" content="System X ceramic coating, installed at your home. Packages from $999.">
+<meta property="og:url" content="https://www.olympiadetailing.com/ceramic-coating-quote.html">
+<meta property="og:image" content="https://www.olympiadetailing.com/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/bebas-neue-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- Fonts are self-hosted in /fonts (no Google Fonts request, so visitor IPs aren't sent to Google). -->
+<style>
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/barlow-400-latin.woff2) format('woff2');}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/barlow-600-latin.woff2) format('woff2');}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-700-latin.woff2) format('woff2');}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-700-latin.woff2) format('woff2');}
+@font-face{font-family:'Bebas Neue';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/bebas-neue-400-latin.woff2) format('woff2');}
+
+:root{--gold:#722F37;--gold-light:#8B3A44;--gold-dim:rgba(114,47,55,0.08);--dark:#1a0a0c;--mid:#4f4646;--light:#595959;--bg:#faf8f8;--alt:#f0eaea;--card:#fff;--border:#e0d5d6;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Barlow',Arial,sans-serif;background:var(--bg);color:var(--dark);line-height:1.6;padding-bottom:64px;}
+a{color:var(--gold);}
+img{max-width:100%;display:block;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 1.25rem;}
+.eyebrow{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.78rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:0.5rem;}
+h1,h2,h3{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:1px;line-height:1.02;}
+h2{font-size:clamp(2rem,7vw,2.8rem);margin-bottom:0.8rem;}
+h2 .g,h1 .g{color:var(--gold);}
+.lead{color:var(--mid);font-size:1.02rem;max-width:620px;}
+section{padding:3rem 0;}
+.alt{background:var(--alt);}
+.dark{background:linear-gradient(135deg,#1a0a0c,#2d1518);color:#fff;}
+.dark .lead,.dark p{color:#e3d6d7;}
+.dark .g{color:#d9a0a8;}
+.dark .eyebrow{color:#d9a0a8;}
+
+/* Buttons */
+.btn{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.95rem;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;padding:1rem 1.6rem;border-radius:2px;text-align:center;border:0;cursor:pointer;}
+.btn-primary{background:var(--gold);color:#fff;}
+.btn-primary:hover{background:var(--gold-light);}
+.btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.55);}
+.btn-ghost-dark{background:transparent;color:var(--dark);border:1px solid #c8c0bc;}
+.btn-row{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.4rem;}
+.btn-row .btn{flex:1 1 220px;}
+
+/* Nav: logo + call only. One page, one goal. */
+.nav{background:#fff;border-bottom:1px solid var(--border);}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:0.8rem;padding-bottom:0.8rem;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.45rem;letter-spacing:3px;color:var(--dark);text-decoration:none;}
+.logo span{color:var(--gold);}
+.nav-call{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;text-decoration:none;color:var(--gold);font-size:1rem;}
+
+/* Hero */
+.hero{padding:2.2rem 0 2.6rem;}
+.hero h1{font-size:clamp(2.6rem,11vw,4.4rem);margin-bottom:0.8rem;}
+.hero-grid{display:grid;gap:1.8rem;}
+.proof-line{margin-top:1rem;font-size:0.88rem;color:#d8c8c9;}
+.proof-line strong{color:#fff;}
+@media(min-width:900px){.hero-grid{grid-template-columns:1fr 1.1fr;align-items:center;}.hero{padding:3.5rem 0;}}
+
+/* Video slot: click-to-load YouTube (nothing sent to YouTube until the visitor taps play). */
+.video{position:relative;aspect-ratio:16/9;background:#000;border-radius:3px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.45);}
+.video img{width:100%;height:100%;object-fit:cover;opacity:0.85;}
+.video button{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.video .play{width:74px;height:74px;border-radius:50%;background:rgba(114,47,55,0.92);display:flex;align-items:center;justify-content:center;}
+.video .play svg{margin-left:5px;}
+.video .vlabel{position:absolute;left:0;right:0;bottom:0;padding:0.7rem 0.9rem;background:linear-gradient(transparent,rgba(0,0,0,0.75));font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:0.82rem;color:#fff;text-align:left;}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+.video-note{font-size:0.75rem;color:#c9b6b8;margin-top:0.5rem;}
+
+/* Cost of neglect */
+.cost-grid{display:grid;gap:1rem;margin-top:1.6rem;}
+@media(min-width:760px){.cost-grid{grid-template-columns:repeat(3,1fr);}}
+.cost{background:var(--card);border:1px solid var(--border);border-top:3px solid var(--gold);padding:1.3rem;}
+.cost h3{font-size:1.45rem;margin-bottom:0.35rem;}
+.cost p{color:var(--mid);font-size:0.95rem;}
+.versus{display:grid;grid-template-columns:1fr 1fr;margin-top:1.6rem;border:1px solid var(--border);background:var(--card);}
+.versus>div{padding:1.2rem;}
+.versus>div+div{background:var(--dark);color:#fff;}
+.versus .k{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:0.75rem;color:var(--light);}
+.versus>div+div .k{color:#d9a0a8;}
+.versus .v{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;line-height:1.05;margin-top:0.3rem;}
+.versus p{font-size:0.85rem;margin-top:0.3rem;color:var(--mid);}
+.versus>div+div p{color:#d8c8c9;}
+
+/* Packages */
+.pkgs{display:grid;gap:1.1rem;margin-top:1.6rem;}
+@media(min-width:900px){.pkgs{grid-template-columns:repeat(3,1fr);align-items:stretch;}}
+.pkg{background:var(--card);border:1px solid var(--border);padding:1.5rem;display:flex;flex-direction:column;position:relative;}
+.pkg.feature{border:2px solid var(--gold);}
+.pkg .tag{position:absolute;top:-0.75rem;left:1.2rem;background:var(--gold);color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;padding:0.25rem 0.7rem;}
+.pkg h3{font-size:1.7rem;}
+.pkg .yrs{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);font-size:0.9rem;}
+.pkg .price{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;line-height:1;margin:0.6rem 0 0.2rem;}
+.pkg .wty{font-size:0.88rem;color:var(--dark);font-weight:600;margin-bottom:0.8rem;}
+.pkg ul{list-style:none;margin-bottom:1.2rem;flex:1;}
+.pkg li{font-size:0.92rem;color:var(--mid);padding:0.3rem 0 0.3rem 1.3rem;position:relative;}
+.pkg li::before{content:'✓';position:absolute;left:0;color:var(--gold);font-weight:700;}
+.pkg .btn{width:100%;}
+.fine{font-size:0.8rem;color:var(--light);margin-top:1rem;}
+
+/* Process */
+.steps{list-style:none;display:grid;gap:0.8rem;margin-top:1.4rem;counter-reset:s;}
+@media(min-width:760px){.steps{grid-template-columns:repeat(2,1fr);}}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--border);padding:1rem 1rem 1rem 3.4rem;position:relative;font-size:0.95rem;color:var(--mid);}
+.steps li::before{content:counter(s);position:absolute;left:1rem;top:0.95rem;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--gold);color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:0.9rem;}
+.steps strong{color:var(--dark);display:block;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.5px;text-transform:uppercase;font-size:1rem;}
+
+/* Proof */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-top:1.4rem;}
+.ba figure{position:relative;}
+.ba img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:2px;}
+.ba figcaption{position:absolute;top:0.5rem;left:0.5rem;background:rgba(26,10,12,0.85);color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:0.72rem;padding:0.2rem 0.55rem;}
+.ba-cap{font-size:0.82rem;color:var(--light);margin-top:0.5rem;}
+.reviews{display:grid;gap:1rem;margin-top:1.6rem;}
+@media(min-width:900px){.reviews{grid-template-columns:repeat(3,1fr);}}
+.review{background:var(--card);border:1px solid var(--border);padding:1.3rem;}
+.review .stars{color:var(--gold);letter-spacing:2px;}
+.review p{font-style:italic;color:var(--mid);font-size:0.93rem;margin:0.5rem 0 0.7rem;}
+.review .who{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;}
+.review .meta{font-size:0.75rem;color:var(--light);}
+
+/* Warranty */
+.wbox{background:var(--card);border-left:3px solid var(--gold);padding:1.3rem;margin-top:1.4rem;}
+.wbox ul{margin:0.5rem 0 0 1.2rem;color:var(--mid);font-size:0.95rem;}
+.wbox li{margin-bottom:0.4rem;}
+
+/* Quote form */
+.form{background:var(--card);border:1px solid var(--border);padding:1.4rem;margin-top:1.4rem;display:grid;gap:1rem;max-width:640px;}
+.form label.f{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.78rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--light);margin-bottom:0.35rem;}
+.form input[type=text],.form input[type=tel],.form input[type=email],.form select,.form textarea{width:100%;padding:0.85rem 0.95rem;border:1px solid #b9adae;background:#fff;font-size:1rem;font-family:inherit;border-radius:2px;color:var(--dark);}
+.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--gold);}
+.form .row{display:grid;gap:1rem;}
+@media(min-width:600px){.form .row{grid-template-columns:1fr 1fr;}}
+.sms-consent{display:flex;gap:0.6rem;align-items:flex-start;background:var(--gold-dim);border:1px solid var(--border);border-radius:3px;padding:0.8rem;}
+.sms-consent input{margin-top:0.2rem;width:20px;height:20px;flex-shrink:0;accent-color:var(--gold);}
+.sms-consent label{font-size:0.78rem;color:#4a4a4a;line-height:1.45;}
+.form-consent{font-size:0.78rem;color:var(--light);line-height:1.5;}
+.err{color:#b02a1f;font-size:0.85rem;display:none;}
+.success{display:none;text-align:center;padding:1.5rem 0;}
+.success h3{font-size:1.9rem;margin-bottom:0.4rem;}
+.success p{color:var(--mid);}
+
+/* FAQ */
+.faq{margin-top:1.4rem;max-width:760px;}
+.faq details{background:var(--card);border:1px solid var(--border);margin-bottom:0.6rem;}
+.faq summary{cursor:pointer;padding:1rem 1.1rem;font-weight:700;font-size:0.98rem;list-style:none;position:relative;padding-right:2.4rem;}
+.faq summary::-webkit-details-marker{display:none;}
+.faq summary::after{content:'+';position:absolute;right:1.1rem;top:0.85rem;color:var(--gold);font-size:1.3rem;font-weight:700;}
+.faq details[open] summary::after{content:'–';}
+.faq details p{padding:0 1.1rem 1rem;color:var(--mid);font-size:0.95rem;}
+
+/* Footer + sticky bar */
+.footer{background:#1a0a0c;color:#b8a5a6;padding:2rem 0 2.4rem;text-align:center;font-size:0.82rem;}
+.footer a{color:#d9b9bc;}
+.footer .legal{margin-top:0.6rem;}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:1fr 1.6fr;box-shadow:0 -4px 18px rgba(0,0,0,0.18);}
+.sticky a{padding:1.05rem 0.5rem;text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;font-size:0.95rem;}
+.sticky .call{background:var(--dark);color:#fff;}
+.sticky .book{background:var(--gold);color:#fff;}
+@media(min-width:900px){.sticky{display:none;}body{padding-bottom:0;}}
+
+/* Accessibility */
+.skip-link{position:absolute;left:0.75rem;top:-100px;z-index:2000;background:#1a0a0c;color:#fff;padding:0.7rem 1.1rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border-radius:2px;}
+.skip-link:focus{top:0.75rem;}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #C97A85;outline-offset:2px;}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a href="/" class="logo">OLYMPIA <span>DETAILING</span></a>
+    <a href="tel:+16106089501" class="nav-call">(610) 608-9501</a>
+  </div>
+</nav>
+
+<main id="main" tabindex="-1">
+
+<!-- ═══ HERO ═══ -->
+<section class="hero dark" aria-labelledby="hero-h">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">System X Certified Installer · Main Line, PA</div>
+      <h1 id="hero-h">CERAMIC COATING, <span class="g">INSTALLED AT YOUR HOME</span></h1>
+      <p class="lead">Full prep, machine polish and a System X coating, done in your garage or driveway. Your paint gets a hard, hydrophobic layer that stands up to Pennsylvania road salt.</p>
+      <div class="btn-row">
+        <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" rel="noopener" class="btn btn-primary" data-cta="hero-book">Pick Your Install Date</a>
+        <a href="#quote" class="btn btn-ghost" data-cta="hero-quote">Get a Quote First</a>
+      </div>
+      <p class="proof-line"><strong>★ 5.0 on Google</strong> · 5+ years on the Main Line · Packages from $999</p>
+    </div>
+    <div>
+      <!-- VIDEO SLOT: set data-yt to the YouTube video ID once the BMW 5 Series video is live.
+           Until then the poster shows with no play button. -->
+      <div class="video" id="heroVideo" data-yt="">
+        <img src="/images/mclaren-ceramic-coating-application.webp" alt="Ceramic coating being applied to a car's paint by hand" width="960" height="540" fetchpriority="high">
+        <div class="vlabel">Watch a full 6-year coating install, start to finish</div>
+      </div>
+      <p class="video-note" id="videoNote" hidden>Tapping play loads the video from YouTube.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ COST OF NEGLECT ═══ -->
+<section aria-labelledby="cost-h">
+  <div class="wrap">
+    <div class="eyebrow">Why Coat It Now</div>
+    <h2 id="cost-h">ROAD SALT DOESN'T <span class="g">TAKE WINTERS OFF</span></h2>
+    <p class="lead">PennDOT brine and salt sit on your paint from November to March. Every wash on bare clear coat adds swirls. The damage compounds quietly.</p>
+    <div class="cost-grid">
+      <div class="cost"><h3>Salt Etching</h3><p>Salt holds moisture against the clear coat. Lower doors and rockers dull first.</p></div>
+      <div class="cost"><h3>Wash Swirls</h3><p>Dried salt grit drags across bare paint with every wipe. That's where swirl marks come from.</p></div>
+      <div class="cost"><h3>Resale Hit</h3><p>Dull, swirled paint shows up on a trade-in appraisal. Clean, glossy paint holds value.</p></div>
+    </div>
+    <div class="versus" role="group" aria-label="Cost comparison">
+      <div><div class="k">Neglect</div><div class="v">Polish, Repaint, Repeat</div><p>Correcting damaged paint, or repainting a panel at a body shop, often costs more than coating the whole car.</p></div>
+      <div><div class="k">Protection</div><div class="v">One Coating From $999</div><p>Your paint is polished, then sealed under a ceramic layer. Water and salt bead off. Washes are faster.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PACKAGES ═══ -->
+<section class="alt" aria-labelledby="pkg-h" id="packages">
+  <div class="wrap">
+    <div class="eyebrow">Three Packages. One Standard.</div>
+    <h2 id="pkg-h">PICK YOUR <span class="g">PROTECTION</span></h2>
+    <p class="lead">Every package includes the full prep: wash, clay bar decontamination, machine polish, and coating on paint, wheel faces, trim and glass.</p>
+    <div class="pkgs">
+      <div class="pkg">
+        <h3>Performance</h3>
+        <div class="yrs">3-Year Coating</div>
+        <div class="price">$999</div>
+        <div class="wty">No manufacturer warranty</div>
+        <ul>
+          <li>Paint, wheel faces, trim and glass coated</li>
+          <li>Machine polish for gloss</li>
+          <li>Deep wheel and fender liner cleaning</li>
+          <li>Prep wash and clay bar</li>
+          <li>Free inspection detail about 2 weeks after install</li>
+        </ul>
+        <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" rel="noopener" class="btn btn-ghost-dark" data-cta="pkg-performance">Book Performance</a>
+      </div>
+      <div class="pkg feature">
+        <span class="tag">Our Pick</span>
+        <h3>Signature</h3>
+        <div class="yrs">System X Pro+ · 6-Year Coating</div>
+        <div class="price">$1,499</div>
+        <div class="wty">6-year System X paint warranty, registered by us</div>
+        <ul>
+          <li>Everything in Performance</li>
+          <li>System X Pro+ coating</li>
+          <li>We register your warranty with System X</li>
+          <li>Free inspection detail about 2 weeks after install</li>
+        </ul>
+        <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" rel="noopener" class="btn btn-primary" data-cta="pkg-signature">Book Signature</a>
+      </div>
+      <div class="pkg">
+        <h3>Elite</h3>
+        <div class="yrs">System X Max G+ · 10-Year Coating</div>
+        <div class="price">$1,999</div>
+        <div class="wty">Lifetime System X paint warranty, original owner, registered by us</div>
+        <ul>
+          <li>Everything in Signature</li>
+          <li>System X Max G+, our top coating</li>
+          <li>We register your warranty with System X</li>
+          <li>Free inspection detail about 2 weeks after install</li>
+        </ul>
+        <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" rel="noopener" class="btn btn-ghost-dark" data-cta="pkg-elite">Book Elite</a>
+      </div>
+    </div>
+    <p class="fine">Pricing is for standard paint condition. Heavy defects may need extra correction, and we'll quote that before we start. Warranties are issued by System X, not Olympia Detailing. <a href="/coating-warranty.html">Warranty details</a>.</p>
+  </div>
+</section>
+
+<!-- ═══ PROCESS ═══ -->
+<section aria-labelledby="proc-h">
+  <div class="wrap">
+    <div class="eyebrow">What Happens on Install Day</div>
+    <h2 id="proc-h">THE <span class="g">PROCESS</span></h2>
+    <ol class="steps">
+      <li><strong>Inspect</strong>We walk the car with you and flag swirls, chips and problem areas.</li>
+      <li><strong>Wash &amp; Decontaminate</strong>Foam wash, iron removal and clay bar strip bonded contamination.</li>
+      <li><strong>Measure</strong>A paint depth gauge tells us how much correction your clear coat can safely take.</li>
+      <li><strong>Polish</strong>Machine polishing removes light swirls and brings back gloss.</li>
+      <li><strong>Panel Wipe</strong>Polishing oils come off so the coating bonds to bare clear coat.</li>
+      <li><strong>Coat &amp; Cure</strong>Coating goes on panel by panel, then cures. We go over the aftercare before we leave.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ═══ PROOF ═══ -->
+<section class="alt" aria-labelledby="proof-h">
+  <div class="wrap">
+    <div class="eyebrow">Real Cars. Real Clients.</div>
+    <h2 id="proof-h">THE <span class="g">RESULTS</span></h2>
+    <div class="ba">
+      <figure><img src="/images/before-jaguar-xj-hood-swirl-marks.webp" alt="Jaguar XJ hood before polishing, covered in swirl marks" width="600" height="450" loading="lazy"><figcaption>Before</figcaption></figure>
+      <figure><img src="/images/after-jaguar-xj-hood-paint-correction.webp" alt="The same Jaguar XJ hood after machine polishing, glossy and clear" width="600" height="450" loading="lazy"><figcaption>After</figcaption></figure>
+    </div>
+    <p class="ba-cap">Jaguar XJ hood: swirls removed by machine polishing, the same step that comes before every coating.</p>
+    <div class="reviews" role="list">
+      <div class="review" role="listitem">
+        <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+        <p>"I had 2 cars fully detailed and ceramic coated, and the difference is wild. The paint looks deeper and glossier than it did the day I bought it, and the coating is smooth enough that water just slides right off."</p>
+        <div class="who">Joe D.</div>
+        <div class="meta">Ceramic Coating · Google review, Nov 2025</div>
+      </div>
+      <div class="review" role="listitem">
+        <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+        <p>"My biggest concern were some scratches I had on my car. James and his whole team did a phenomenal job... The scratches were completely gone!"</p>
+        <div class="who">Alexa D.</div>
+        <div class="meta">Full Detail · Google review, Jun 2025</div>
+      </div>
+      <div class="review" role="listitem">
+        <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+        <p>"Did an excellent job with the detail and installed a ceramic coating on the interior too! Would highly recommend!"</p>
+        <div class="who">Tyler W.</div>
+        <div class="meta">Ceramic Coating · Google review, Jun 2024</div>
+      </div>
+    </div>
+    <p class="fine"><a href="https://www.google.com/maps?cid=16570261165928596484" target="_blank" rel="noopener">Read all our Google reviews</a></p>
+  </div>
+</section>
+
+<!-- ═══ WARRANTY ═══ -->
+<section aria-labelledby="w-h">
+  <div class="wrap">
+    <div class="eyebrow">Straight Answers</div>
+    <h2 id="w-h">HOW THE <span class="g">WARRANTY WORKS</span></h2>
+    <div class="wbox">
+      <ul>
+        <li><strong>System X carries the warranty</strong> on Signature (6-year) and Elite (lifetime, original owner). Olympia Detailing doesn't issue a separate one.</li>
+        <li><strong>We register it for you</strong> within 30 days of install and send you the confirmation.</li>
+        <li><strong>System X requires a yearly inspection</strong> by an approved installer to keep coverage active. We can do it for you.</li>
+        <li><strong>Our $300 annual maintenance service is a recommendation, not a requirement.</strong> It includes a wash, decontamination, a ceramic topper and that System X inspection.</li>
+        <li>Coverage doesn't include scratches, rock chips, water spots or collision damage. System X's terms control.</li>
+      </ul>
+    </div>
+    <p class="fine"><a href="/coating-warranty.html">Full warranty and care details</a> · <a href="https://systemx.com/pages/auto-terms" target="_blank" rel="noopener">System X warranty terms</a></p>
+  </div>
+</section>
+
+<!-- ═══ QUOTE FORM ═══ -->
+<section class="alt" aria-labelledby="q-h" id="quote">
+  <div class="wrap">
+    <div class="eyebrow">Not Ready to Pick a Date?</div>
+    <h2 id="q-h">GET YOUR <span class="g">COATING QUOTE</span></h2>
+    <p class="lead">Tell us the car. We'll confirm the right package and send you open install dates, usually within a few hours.</p>
+
+    <div class="form" id="quoteForm">
+      <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"><label>Leave this field empty<input type="text" id="quoteWebsite" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="row">
+        <div><label class="f" for="qName">Name *</label><input type="text" id="qName" autocomplete="name" required aria-required="true"></div>
+        <div><label class="f" for="qPhone">Phone *</label><input type="tel" id="qPhone" autocomplete="tel" required aria-required="true"></div>
+      </div>
+      <div><label class="f" for="qEmail">Email *</label><input type="email" id="qEmail" autocomplete="email" required aria-required="true"></div>
+      <div class="row">
+        <div><label class="f" for="qVehicle">Vehicle *</label><input type="text" id="qVehicle" placeholder="e.g. 2024 BMW 530i" required aria-required="true"></div>
+        <div>
+          <label class="f" for="qPackage">Package</label>
+          <select id="qPackage">
+            <option value="Not sure, recommend one">Not sure, recommend one</option>
+            <option value="Performance Ceramic ($999 · 3-year)">Performance ($999 · 3-year)</option>
+            <option value="Signature Ceramic ($1,499 · 6-year)">Signature ($1,499 · 6-year)</option>
+            <option value="Elite Ceramic ($1,999 · 10-year)">Elite ($1,999 · 10-year)</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="f" for="qTown">Town / ZIP</label>
+        <input type="text" id="qTown" placeholder="e.g. Wayne 19087" autocomplete="postal-code">
+      </div>
+      <div class="sms-consent">
+        <input type="checkbox" id="smsConsent">
+        <label for="smsConsent" id="smsConsentText">Text me appointment reminders and offers. I agree to receive recurring automated marketing and service texts from OLYMPIA AUTO SERVICES LLC at the number above. Consent is not a condition of purchase. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help.</label>
+      </div>
+      <p class="form-consent" id="qConsent">By sending, you agree we may call, text or email you about this quote, and email you coating care tips and offers. Unsubscribe anytime. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy-policy.html">Privacy Policy</a> and <a href="/terms.html">Terms</a>.</p>
+      <button type="button" class="btn btn-primary" id="qSubmit" onclick="submitQuote()">Send My Quote Request</button>
+      <div class="err" id="qFieldErr" role="alert">Fill in your name, phone, email and vehicle.</div>
+      <div class="err" id="qSendErr" role="alert">That didn't go through. Tap send again, or call <a href="tel:+16106089501">(610) 608-9501</a>.</div>
+    </div>
+
+    <div class="success" id="qSuccess" role="status" tabindex="-1">
+      <h3>YOU'RE <span style="color:var(--gold)">ON OUR LIST</span></h3>
+      <p>We'll reach out shortly with your quote and open dates. Want to lock a date now?</p>
+      <div class="btn-row" style="justify-content:center;">
+        <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" rel="noopener" class="btn btn-primary" data-cta="success-book">Pick Your Install Date</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FAQ ═══ -->
+<section aria-labelledby="faq-h">
+  <div class="wrap">
+    <div class="eyebrow">Before You Book</div>
+    <h2 id="faq-h">COMMON <span class="g">QUESTIONS</span></h2>
+    <div class="faq">
+      <details><summary>How long does the install take?</summary><p>Most installs take a full day. Heavier paint correction can add time. We'll give you the schedule when we confirm your date.</p></details>
+      <details><summary>Do I need a garage?</summary><p>A garage is best because the coating needs a dry, shaded surface while it cures. A covered driveway can work. We'll confirm your setup before install day.</p></details>
+      <details><summary>Does a coating mean I never wash my car?</summary><p>No. You still wash it, but washing is faster and dirt releases more easily. Use pH-neutral soap and skip brush car washes. We'll give you the full care routine.</p></details>
+      <details><summary>Does it stop scratches and rock chips?</summary><p>No coating does. A ceramic coating resists light wash marring, chemicals and UV. For rock chips, paint protection film is the right tool.</p></details>
+      <details><summary>Who backs the warranty?</summary><p>System X, the coating manufacturer, on Signature and Elite. We register it for you. Performance has no manufacturer warranty. <a href="/coating-warranty.html">Warranty details</a>.</p></details>
+      <details><summary>Is the $300 annual service required?</summary><p>No. It's our recommendation. System X does require a yearly inspection by an approved installer to keep the warranty active, and our annual service includes it.</p></details>
+      <details><summary>When can I wash it after install?</summary><p>Wait about 2 weeks for the first wash. Your free inspection detail around that time takes care of it.</p></details>
+      <details><summary>Where do you work?</summary><p>Wayne, King of Prussia, Villanova, Malvern, Newtown Square, Plymouth Meeting, Philadelphia and the rest of the Main Line.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FINAL CTA ═══ -->
+<section class="dark" aria-labelledby="final-h">
+  <div class="wrap" style="text-align:center;">
+    <h2 id="final-h">PICK YOUR PACKAGE. <span class="g">PICK YOUR DAY.</span></h2>
+    <p class="lead" style="margin:0 auto;">We bring the equipment and the coating to you. You get your car back sealed and dialed in.</p>
+    <div class="btn-row" style="justify-content:center;max-width:560px;margin-left:auto;margin-right:auto;">
+      <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" rel="noopener" class="btn btn-primary" data-cta="final-book">Pick Your Install Date</a>
+      <a href="tel:+16106089501" class="btn btn-ghost" data-cta="final-call">Call (610) 608-9501</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div>© 2026 Olympia Detailing · OLYMPIA AUTO SERVICES LLC · Wayne, PA 19087 · <a href="tel:+16106089501">(610) 608-9501</a> · <a href="mailto:support@olympiadetailing.com">support@olympiadetailing.com</a></div>
+    <div class="legal"><a href="/privacy-policy.html">Privacy Policy</a> · <a href="/terms.html">Terms &amp; Conditions</a> · <a href="/coating-warranty.html">Coating Warranty</a> · <a href="/accessibility.html">Accessibility</a> · <a href="/ceramic-coating-main-line-pa.html">Ceramic Coating</a> · <a href="/">Home</a></div>
+    <div class="legal">By appointment only. Book online 24/7.</div>
+  </div>
+</footer>
+
+<nav class="sticky" aria-label="Quick actions">
+  <a href="tel:+16106089501" class="call" data-cta="sticky-call">Call</a>
+  <a href="https://app.urable.com/virtual-shop/qGYTkPjCQ4STbAWDZAve/9jTMg5ahhacZLhKevkly" target="_blank" rel="noopener" class="book" data-cta="sticky-book">Book Your Coating</a>
+</nav>
+
+<script>
+// ── VIDEO: click-to-load. No request to YouTube until the visitor taps play. ──
+(function () {
+  var box = document.getElementById('heroVideo');
+  var id = (box.getAttribute('data-yt') || '').trim();
+  if (!/^[\w-]{11}$/.test(id)) return; // no video yet: poster only
+  document.getElementById('videoNote').hidden = false;
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.setAttribute('aria-label', 'Play video: full ceramic coating install (loads from YouTube)');
+  btn.innerHTML = '<span class="play"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>';
+  btn.addEventListener('click', function () {
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1';
+    f.title = 'Ceramic coating install video';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    box.innerHTML = '';
+    box.appendChild(f);
+  });
+  box.appendChild(btn);
+})();
+
+// ── QUOTE FORM → same Google Apps Script web app as every other site form (apps-script/Code.gs). ──
+window.OLYMPIA_PAGE_CITY = 'Ceramic Landing';
+var OLYMPIA_LEADS_URL = 'https://script.google.com/macros/s/AKfycbygzgZNsZY66COJx5iCo3R4QCd3darsQQnLpM4Rj4WTm49ipHCBLj3zZt3x1Zwn7k0/exec';
+var OLYMPIA_LOADED_AT = Date.now();
+
+// UTM tags from YouTube/ads links ride along in the lead so the Sheet shows which channel sent it.
+function trafficSource() {
+  var p = new URLSearchParams(location.search), out = [];
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { if (p.get(k)) out.push(k.slice(4) + '=' + p.get(k)); });
+  return out.join(' · ');
+}
+
+function sendLead(lead) {
+  lead.page = window.OLYMPIA_PAGE_CITY;
+  lead.pageUrl = location.href;
+  lead.elapsed = Date.now() - OLYMPIA_LOADED_AT;
+  return fetch(OLYMPIA_LEADS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(lead)
+  }).then(function (r) { return r.json(); }).then(function (res) {
+    if (!res.ok) throw new Error(res.error || 'Lead not saved');
+    return res;
+  });
+}
+
+function val(id) { return document.getElementById(id).value.trim(); }
+
+window.submitQuote = function () {
+  var name = val('qName'), phone = val('qPhone'), email = val('qEmail'), vehicle = val('qVehicle');
+  var pkg = val('qPackage'), town = val('qTown');
+  var fieldErr = document.getElementById('qFieldErr'), sendErr = document.getElementById('qSendErr');
+  var btn = document.getElementById('qSubmit');
+  sendErr.style.display = 'none';
+  var missing = [['qName', name], ['qPhone', phone.replace(/\D/g, '').length >= 10 ? phone : ''], ['qEmail', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : ''], ['qVehicle', vehicle]]
+    .filter(function (f) { var el = document.getElementById(f[0]); el.setAttribute('aria-invalid', f[1] ? 'false' : 'true'); el.style.borderColor = f[1] ? '' : '#b02a1f'; return !f[1]; });
+  if (missing.length) { fieldErr.style.display = 'block'; document.getElementById(missing[0][0]).focus(); return; }
+  fieldErr.style.display = 'none';
+
+  var smsConsent = document.getElementById('smsConsent').checked;
+  var smsText = document.getElementById('smsConsentText').textContent.trim();
+  var baseText = document.getElementById('qConsent').textContent.trim();
+  var src = trafficSource();
+
+  btn.textContent = 'Sending...';
+  btn.disabled = true;
+  sendLead({
+    source: 'ceramic',
+    name: name, phone: phone, email: email, vehicle: vehicle,
+    message: 'Ceramic coating quote: ' + pkg + (town ? ' · ' + town : ''),
+    why: src ? 'Came from ' + src : '',
+    smsConsent: smsConsent,
+    consentText: 'CERAMIC QUOTE FORM: ' + baseText + ' | SMS: ' + (smsConsent ? 'CHECKED: ' + smsText : 'NOT CHECKED (texts about this quote only, no marketing texts)'),
+    consentAt: new Date().toISOString(),
+    website: val('quoteWebsite')
+  }).then(function () {
+    document.getElementById('quoteForm').style.display = 'none';
+    var ok = document.getElementById('qSuccess');
+    ok.style.display = 'block';
+    ok.focus();
+  }).catch(function (err) {
+    console.warn('Lead error:', err);
+    btn.textContent = 'Send My Quote Request';
+    btn.disabled = false;
+    sendErr.style.display = 'block';
+  });
+};
+</script>
+</body>
+</html>
