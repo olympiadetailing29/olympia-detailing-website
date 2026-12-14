@@ -51,7 +51,10 @@ var STATUS_OPTIONS = ['New', 'Contacted', 'Quoted', 'Booked', 'Lost'];
 var SOURCES = {
   popup:   { label: 'Popup (10% off)',     offer: true  },
   signup:  { label: 'Sign-up page (10% off)', offer: true },
-  contact: { label: 'Contact form',        offer: false }
+  contact: { label: 'Contact form',        offer: false },
+  // Ceramic coating landing page quote form (/ceramic-coating-quote). Like the contact form, sending it
+  // agrees to calls/texts about the quote; marketing texts only if the SMS box is checked.
+  ceramic: { label: 'Ceramic quote (landing page)', offer: false, requestText: true }
 };
 
 /* ───────────────────────── WEB APP ENTRY POINTS ───────────────────────── */
@@ -104,11 +107,11 @@ function handleLead_(d) {
       (clean_(d.consentAt, 40) ? ' (browser: ' + clean_(d.consentAt, 40) + ')' : '')
   };
   // Only a checked box counts as text consent. Popup and sign-up leads without it are email/call only.
-  lead.canText = lead.smsConsent === 'Yes' || source === 'contact';
+  lead.canText = lead.smsConsent === 'Yes' || source === 'contact' || !!SOURCES[source].requestText;
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) return { ok: false, error: 'Please enter a valid email address.' };
   if (lead.phone.replace(/\D/g, '').length < 10) return { ok: false, error: 'Please enter a valid phone number.' };
-  if (source === 'contact' && (!lead.name || !lead.message)) return { ok: false, error: 'Please fill in the required fields.' };
+  if ((source === 'contact' || source === 'ceramic') && (!lead.name || !lead.message)) return { ok: false, error: 'Please fill in the required fields.' };
 
   // Same person, same form, within 10 minutes = double tap. Don't log or email twice.
   var cache = CacheService.getScriptCache();
@@ -256,7 +259,8 @@ function sendOwnerAlert_(lead, customerEmailStatus) {
     ['Photos', lead.photos],
     ['Promo code', lead.promo],
     ['SMS consent', lead.smsConsent],
-    ['Texting', lead.source === 'contact' ? 'OK to text about this request only. No marketing texts.'
+    ['Texting', lead.smsConsent === 'Yes' && SOURCES[lead.source].requestText ? 'Consented. OK to text about this quote, reminders and offers.'
+      : (lead.source === 'contact' || SOURCES[lead.source].requestText) ? 'OK to text about this request only. No marketing texts.'
       : (lead.smsConsent === 'Yes' ? 'Consented. OK to text the code and offers.' : 'NO text consent. Email or call only. Do not text.')],
     ['Page', lead.page + (lead.pageUrl ? ' (' + lead.pageUrl + ')' : '')],
     ['Confirmation email', customerEmailStatus]
