@@ -30,7 +30,12 @@ var CONFIG = {
   FROM_EMAIL: 'support@olympiadetailing.com',
   // New-lead alerts go here. Leave blank to use the account that owns this script.
   // Several inboxes: 'a@x.com,b@y.com'
-  ALERT_EMAILS: 'support@olympiadetailing.com'
+  ALERT_EMAILS: 'support@olympiadetailing.com',
+  // Flood guards. The web app URL is public, so a bot could hammer it.
+  // Past these caps, leads are still saved to the Sheet but no emails go out,
+  // and photo uploads are refused. Real traffic is far below both.
+  MAX_LEADS_PER_HOUR: 20,
+  MAX_UPLOADS_PER_HOUR: 40
 };
 
 // Column order of the Leads tab. Add new columns at the END only.
@@ -38,7 +43,8 @@ var CONFIG = {
 var LEAD_HEADERS = [
   'Received', 'Source', 'Status', 'Name', 'Email', 'Phone', 'Vehicle',
   'What They Need', 'Already Tried', 'Why Now', 'Photos', 'Promo Code',
-  'SMS Consent', 'Page', 'Customer Email', 'Lead ID', 'Notes'
+  'SMS Consent', 'Page', 'Customer Email', 'Lead ID', 'Notes',
+  'Consent Time', 'Consent Page', 'Consent Wording'
 ];
 var STATUS_OPTIONS = ['New', 'Contacted', 'Quoted', 'Booked', 'Lost'];
 
@@ -80,21 +86,33 @@ function handleLead_(d) {
   var source = SOURCES[d.source] ? d.source : 'contact';
   var lead = {
     source: source,
-    name: clean_(d.name, 100),
-    email: clean_(d.email, 200).toLowerCase(),
-    phone: formatPhone_(clean_(d.phone, 40)),
+    // Names: letters, spaces, apostrophes and hyphens only. Blocks links and code in the name,
+    // which is echoed back in the customer's confirmation email.
+    name: cleanName_(d.name),
+    email: clean_(d.email, 254).toLowerCase(),
+    phone: formatPhone_(clean_(d.phone, 25)),
     vehicle: clean_(d.vehicle, 200),
     message: clean_(d.message, 4000),
     tried: clean_(d.tried, 2000),
     why: clean_(d.why, 2000),
-    photos: clean_(d.photos, 3000),
+    // Only links to photos this script saved in your Drive. Anything else is dropped,
+    // so nobody can slip a fake link into your new-lead alert.
+    photos: cleanPhotoLinks_(d.photos),
     smsConsent: d.smsConsent === true ? 'Yes' : (d.smsConsent === false ? 'No' : ''),
     page: clean_(d.page, 100),
-    pageUrl: clean_(d.pageUrl, 300)
+    pageUrl: clean_(d.pageUrl, 300),
+    // Consent record: the exact wording the visitor saw, the page, and when.
+    // This is the proof of consent if anyone later says they never agreed to texts.
+    consentText: clean_(d.consentText, 2000),
+    consentAt: Utilities.formatDate(new Date(), CONFIG.TIMEZONE, "yyyy-MM-dd HH:mm:ss z") +
+      (clean_(d.consentAt, 40) ? ' (browser: ' + clean_(d.consentAt, 40) + ')' : '')
   };
+  // Only a checked box counts as text consent. Popup and sign-up leads without it are email/call only.
+  lead.canText = lead.smsConsent === 'Yes' || source === 'contact';
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) return { ok: false, error: 'Please enter a valid email address.' };
-  if (lead.phone.replace(/\D/g, '').length < 10) return { ok: false, error: 'Please enter a valid phone number.' };
+  var phoneDigits = lead.phone.replace(/\D/g, '').length;
+  if (phoneDigits < 10 || phoneDigits > 15) return { ok: false, error: 'Please enter a valid phone number.' };
   if (source === 'contact' && (!lead.name || !lead.message)) return { ok: false, error: 'Please fill in the required fields.' };
 
   // Same person, same form, within 10 minutes = double tap. Don't log or email twice.
@@ -104,6 +122,16 @@ function handleLead_(d) {
 
   lead.id = 'L' + Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyMMdd-HHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
   lead.promo = SOURCES[source].offer ? CONFIG.PROMO_CODE : '';
+
+  // Flood guard: past the hourly cap, save the row but send no emails.
+  // Stops a bot from using your Gmail to blast confirmation emails at strangers.
+  if (overLimit_('lead', CONFIG.MAX_LEADS_PER_HOUR)) {
+    var heldRow = appendLead_(lead);
+    cache.put(dupKey, '1', 600);
+    getLeadsSheet_().getRange(heldRow, LEAD_HEADERS.indexOf('Customer Email') + 1).setValue('Held: hourly limit hit (possible spam)');
+    sendFloodWarning_();
+    return { ok: true };
+  }
 
   var row = appendLead_(lead);
   cache.put(dupKey, '1', 600);
@@ -146,7 +174,10 @@ function appendLead_(lead) {
     'Page': lead.page,
     'Customer Email': 'Sending...',
     'Lead ID': lead.id,
-    'Notes': ''
+    'Notes': '',
+    'Consent Time': lead.consentText ? lead.consentAt : '',
+    'Consent Page': lead.consentText ? (lead.pageUrl || lead.page) : '',
+    'Consent Wording': lead.consentText
   };
   var rowValues = LEAD_HEADERS.map(function (h) { return safeCell_(values[h]); });
 
@@ -164,11 +195,17 @@ function appendLead_(lead) {
 /* ───────────────────────── PHOTO UPLOADS ───────────────────────── */
 
 function handleUpload_(d) {
-  var type = clean_(d.type, 50) || 'image/jpeg';
-  if (!/^image\//.test(type)) return { ok: false, error: 'Images only' };
-  if (!d.data || d.data.length > 14000000) return { ok: false, error: 'Photo is too large' };
+  if (overLimit_('upload', CONFIG.MAX_UPLOADS_PER_HOUR)) {
+    return { ok: false, error: 'Too many uploads right now. Text your photos to ' + CONFIG.TEXT_DISPLAY + '.' };
+  }
+  var type = clean_(d.type, 50).toLowerCase() || 'image/jpeg';
+  if (ALLOWED_PHOTO_TYPES.indexOf(type) < 0) return { ok: false, error: 'Photos only (JPG, PNG, WebP or HEIC).' };
+  if (typeof d.data !== 'string' || !d.data || d.data.length > 14000000) return { ok: false, error: 'Photo is too large' };
+  if (!/^[A-Za-z0-9+\/]+=*$/.test(d.data)) return { ok: false, error: 'Images only' };
 
   var bytes = Utilities.base64Decode(d.data);
+  // Check the file really is a photo, not something renamed to look like one.
+  if (!looksLikeImage_(bytes)) return { ok: false, error: 'Photos only (JPG, PNG, WebP or HEIC).' };
   var stamp = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd HHmmss');
   var name = stamp + ' ' + (clean_(d.name, 80).replace(/[^\w.\- ]/g, '') || 'photo.jpg');
   var file = getPhotoFolder_().createFile(Utilities.newBlob(bytes, type, name));
@@ -227,6 +264,8 @@ function sendOwnerAlert_(lead, customerEmailStatus) {
     ['Photos', lead.photos],
     ['Promo code', lead.promo],
     ['SMS consent', lead.smsConsent],
+    ['Texting', lead.source === 'contact' ? 'OK to text about this request only. No marketing texts.'
+      : (lead.smsConsent === 'Yes' ? 'Consented. OK to text the code and offers.' : 'NO text consent. Email or call only. Do not text.')],
     ['Page', lead.page + (lead.pageUrl ? ' (' + lead.pageUrl + ')' : '')],
     ['Confirmation email', customerEmailStatus]
   ].filter(function (r) { return r[1]; });
@@ -238,7 +277,7 @@ function sendOwnerAlert_(lead, customerEmailStatus) {
     '<div style="background:#7D1E2A;color:#F5F2F0;padding:14px 18px;font-weight:bold;letter-spacing:0.08em;text-transform:uppercase;font-size:13px;">New lead · ' + esc_(SOURCES[lead.source].label) + '</div>' +
     '<div style="padding:14px 18px;background:#F5F2F0;">' +
     '<a href="tel:' + digits + '" style="display:inline-block;background:#1A0A0A;color:#F5F2F0;padding:10px 16px;text-decoration:none;font-weight:bold;margin:0 6px 6px 0;">Call</a>' +
-    '<a href="sms:' + digits + '" style="display:inline-block;background:#1A0A0A;color:#F5F2F0;padding:10px 16px;text-decoration:none;font-weight:bold;margin:0 6px 6px 0;">Text</a>' +
+    (lead.canText ? '<a href="sms:' + digits + '" style="display:inline-block;background:#1A0A0A;color:#F5F2F0;padding:10px 16px;text-decoration:none;font-weight:bold;margin:0 6px 6px 0;">Text</a>' : '') +
     '<a href="' + sheetUrl + '" style="display:inline-block;border:1px solid #C8C0BC;color:#1A0A0A;padding:9px 16px;text-decoration:none;font-weight:bold;margin:0 6px 6px 0;">Open Sheet</a>' +
     '<table cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%;margin-top:8px;font-size:14px;">' +
     rows.map(function (r) {
@@ -388,7 +427,7 @@ function setup() {
 function sendTestLeads() {
   var me = Session.getEffectiveUser().getEmail();
   CacheService.getScriptCache().removeAll(['lead:popup:' + me, 'lead:contact:' + me]);
-  console.log(JSON.stringify(handleLead_({ source: 'popup', name: 'Test Popup', email: me, phone: '6105550100', page: 'TEST' })));
+  console.log(JSON.stringify(handleLead_({ source: 'popup', name: 'Test Popup', email: me, phone: '6105550100', page: 'TEST', smsConsent: false, consentText: 'TEST: SMS NOT CHECKED' })));
   CacheService.getScriptCache().remove('lead:contact:' + me);
   console.log(JSON.stringify(handleLead_({
     source: 'contact', name: 'Test Contact', email: me, phone: '6105550100',
@@ -397,6 +436,42 @@ function sendTestLeads() {
 }
 
 /* ───────────────────────── HELPERS ───────────────────────── */
+
+// Counts calls per clock hour. Returns true once the count passes max.
+function overLimit_(name, max) {
+  var cache = CacheService.getScriptCache();
+  var key = 'rate:' + name + ':' + Math.floor(Date.now() / 3600000);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var n = Number(cache.get(key) || 0) + 1;
+    cache.put(key, String(n), 3900);
+    return n > max;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// One heads-up email per hour when the lead cap is hit, never more.
+function sendFloodWarning_() {
+  var cache = CacheService.getScriptCache();
+  var key = 'rate:warned:' + Math.floor(Date.now() / 3600000);
+  if (cache.get(key)) return;
+  cache.put(key, '1', 3900);
+  try {
+    MailApp.sendEmail({
+      to: CONFIG.ALERT_EMAILS || Session.getEffectiveUser().getEmail(),
+      subject: 'Website form: over ' + CONFIG.MAX_LEADS_PER_HOUR + ' leads this hour (possible spam)',
+      body: 'The website form passed ' + CONFIG.MAX_LEADS_PER_HOUR + ' submissions this hour. ' +
+        'New leads are still saved to the Sheet, but confirmation and alert emails are paused until the next hour.\n\n' +
+        'Check the Leads tab. If it is junk, delete those rows. If it keeps happening, tell your web person.\n\n' +
+        'Sheet: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl(),
+      name: 'Olympia Website'
+    });
+  } catch (err) {
+    console.error('Flood warning failed', err);
+  }
+}
 
 function getLeadsSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -429,9 +504,36 @@ function clean_(v, max) {
   return max ? s.slice(0, max) : s;
 }
 
-// Stops a value like "=HYPERLINK(...)" from running as a formula in the Sheet.
+// Stops a value like "=IMPORTXML(...)" or "=HYPERLINK(...)" from running as a formula in the Sheet.
+// The leading apostrophe makes Sheets store it as plain text. Also catches a formula hidden
+// behind tabs, line breaks or the full-width ＝ sign.
 function safeCell_(v) {
-  return (typeof v === 'string' && /^[=+\-@]/.test(v)) ? "'" + v : v;
+  return (typeof v === 'string' && /^[\s\u00a0]*[=+\-@\uff1d\uff0b\uff0d\uff20]/.test(v)) ? "'" + v : v;
+}
+
+var ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'image/gif'];
+
+// Magic bytes: JPEG, PNG, GIF, WebP (RIFF....WEBP), HEIC/HEIF (....ftyp).
+function looksLikeImage_(b) {
+  if (!b || b.length < 12) return false;
+  var u = function (i) { return b[i] & 0xff; };
+  var asc = function (i, n) { var s = ''; for (var k = 0; k < n; k++) s += String.fromCharCode(u(i + k)); return s; };
+  if (u(0) === 0xff && u(1) === 0xd8 && u(2) === 0xff) return true;
+  if (u(0) === 0x89 && asc(1, 3) === 'PNG') return true;
+  if (asc(0, 4) === 'GIF8') return true;
+  if (asc(0, 4) === 'RIFF' && asc(8, 4) === 'WEBP') return true;
+  if (asc(4, 4) === 'ftyp') return true;
+  return false;
+}
+
+function cleanName_(v) {
+  return clean_(v).replace(/[^\p{L}\p{M} '\u2019\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+}
+
+function cleanPhotoLinks_(v) {
+  return clean_(v, 3000).split(/[\s,]+/).filter(function (u) {
+    return /^https:\/\/drive\.google\.com\/[A-Za-z0-9_\-\/?=&.]+$/.test(u);
+  }).slice(0, 5).join(', ');
 }
 
 function formatPhone_(p) {
@@ -451,7 +553,7 @@ function truncate_(s, n) {
 
 function esc_(s) {
   return String(s === undefined || s === null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function linkify_(s) {
