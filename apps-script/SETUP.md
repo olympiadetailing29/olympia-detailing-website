@@ -101,6 +101,14 @@ Customer emails reply to, and lead alerts go to, `support@olympiadetailing.com` 
 - A Google Workspace account (support@) can email **1,500 recipients a day** from a script. Each lead uses 2 (customer and you).
 - A repeat submission from the same email on the same form within 10 minutes is skipped, so a double tap doesn't send two emails.
 - Spam guards: a hidden field that bots fill in, a too-fast-submit check, and server-side email and phone checks.
+- **Flood guard (added Dec 14, 2026):** after **20 leads in one hour**, new leads are still saved to the Sheet, but no emails go out until the next hour. You get one warning email. Photo uploads stop after **40 in one hour**. This keeps a bot from using your Gmail to spam strangers or filling your Drive. Change the caps at `MAX_LEADS_PER_HOUR` / `MAX_UPLOADS_PER_HOUR` in `CONFIG`.
+- Apps Script is free. When a Google quota runs out, it stops for the day. It never bills you.
+
+## Keep the data private (check once)
+
+- **Sheet:** Share button > General access must say **Restricted**. Only you (and anyone you add by name) can open it.
+- **Photo folder** ("Olympia Detailing - Lead Photos" in Drive): same check, **Restricted**.
+- **Web app:** "Who has access: Anyone" is correct. It's the only way the website can send leads. The public URL can only *add* a lead. It can't read the Sheet.
 
 ## Retire the old tools (after the live test passes)
 

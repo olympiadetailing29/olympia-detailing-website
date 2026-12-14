@@ -30,7 +30,12 @@ var CONFIG = {
   FROM_EMAIL: 'support@olympiadetailing.com',
   // New-lead alerts go here. Leave blank to use the account that owns this script.
   // Several inboxes: 'a@x.com,b@y.com'
-  ALERT_EMAILS: 'support@olympiadetailing.com'
+  ALERT_EMAILS: 'support@olympiadetailing.com',
+  // Flood guards. The web app URL is public, so a bot could hammer it.
+  // Past these caps, leads are still saved to the Sheet but no emails go out,
+  // and photo uploads are refused. Real traffic is far below both.
+  MAX_LEADS_PER_HOUR: 20,
+  MAX_UPLOADS_PER_HOUR: 40
 };
 
 // Column order of the Leads tab. Add new columns at the END only.
@@ -113,6 +118,16 @@ function handleLead_(d) {
   lead.id = 'L' + Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyMMdd-HHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
   lead.promo = SOURCES[source].offer ? CONFIG.PROMO_CODE : '';
 
+  // Flood guard: past the hourly cap, save the row but send no emails.
+  // Stops a bot from using your Gmail to blast confirmation emails at strangers.
+  if (overLimit_('lead', CONFIG.MAX_LEADS_PER_HOUR)) {
+    var heldRow = appendLead_(lead);
+    cache.put(dupKey, '1', 600);
+    getLeadsSheet_().getRange(heldRow, LEAD_HEADERS.indexOf('Customer Email') + 1).setValue('Held: hourly limit hit (possible spam)');
+    sendFloodWarning_();
+    return { ok: true };
+  }
+
   var row = appendLead_(lead);
   cache.put(dupKey, '1', 600);
 
@@ -175,6 +190,9 @@ function appendLead_(lead) {
 /* ───────────────────────── PHOTO UPLOADS ───────────────────────── */
 
 function handleUpload_(d) {
+  if (overLimit_('upload', CONFIG.MAX_UPLOADS_PER_HOUR)) {
+    return { ok: false, error: 'Too many uploads right now. Text your photos to ' + CONFIG.TEXT_DISPLAY + '.' };
+  }
   var type = clean_(d.type, 50) || 'image/jpeg';
   if (!/^image\//.test(type)) return { ok: false, error: 'Images only' };
   if (!d.data || d.data.length > 14000000) return { ok: false, error: 'Photo is too large' };
@@ -410,6 +428,42 @@ function sendTestLeads() {
 }
 
 /* ───────────────────────── HELPERS ───────────────────────── */
+
+// Counts calls per clock hour. Returns true once the count passes max.
+function overLimit_(name, max) {
+  var cache = CacheService.getScriptCache();
+  var key = 'rate:' + name + ':' + Math.floor(Date.now() / 3600000);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var n = Number(cache.get(key) || 0) + 1;
+    cache.put(key, String(n), 3900);
+    return n > max;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// One heads-up email per hour when the lead cap is hit, never more.
+function sendFloodWarning_() {
+  var cache = CacheService.getScriptCache();
+  var key = 'rate:warned:' + Math.floor(Date.now() / 3600000);
+  if (cache.get(key)) return;
+  cache.put(key, '1', 3900);
+  try {
+    MailApp.sendEmail({
+      to: CONFIG.ALERT_EMAILS || Session.getEffectiveUser().getEmail(),
+      subject: 'Website form: over ' + CONFIG.MAX_LEADS_PER_HOUR + ' leads this hour (possible spam)',
+      body: 'The website form passed ' + CONFIG.MAX_LEADS_PER_HOUR + ' submissions this hour. ' +
+        'New leads are still saved to the Sheet, but confirmation and alert emails are paused until the next hour.\n\n' +
+        'Check the Leads tab. If it is junk, delete those rows. If it keeps happening, tell your web person.\n\n' +
+        'Sheet: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl(),
+      name: 'Olympia Website'
+    });
+  } catch (err) {
+    console.error('Flood warning failed', err);
+  }
+}
 
 function getLeadsSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
